@@ -335,6 +335,11 @@ st.markdown(
       [data-baseweb="select"] > div { border-color:rgba(244,114,182,.5) !important; }
       ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#7c5cff,#0891b2,#34d399) !important; }
 
+
+      .metric-purple { border-top:4px solid #a78bfa !important; background:linear-gradient(160deg,rgba(124,92,255,.38),#121c31 65%) !important; }
+      .metric-green { border-top:4px solid #34d399 !important; background:linear-gradient(160deg,rgba(52,211,153,.36),#121c31 65%) !important; }
+      .metric-pink { border-top:4px solid #f472b6 !important; background:linear-gradient(160deg,rgba(244,114,182,.36),#121c31 65%) !important; }
+
       footer, #MainMenu {
           visibility: hidden;
       }
@@ -768,7 +773,7 @@ col1, col2, col3 = st.columns(3)
 with col1:
     st.markdown(
         f"""
-        <div class="metric">
+        <div class="metric metric-purple">
           <div class="metric-label">DOCUMENTS IN LIBRARY</div>
           <div class="metric-value">{len(documents)}</div>
         </div>
@@ -784,7 +789,7 @@ with col2:
     )
     st.markdown(
         f"""
-        <div class="metric">
+        <div class="metric metric-green">
           <div class="metric-label">BACKEND STATUS</div>
           <div class="metric-value">{status_text}</div>
         </div>
@@ -804,7 +809,7 @@ with col3:
 
     st.markdown(
         f"""
-        <div class="metric">
+        <div class="metric metric-pink">
           <div class="metric-label">ACTIVE DOCUMENT</div>
           <div class="metric-value" style="font-size:17px">
             {active_text}
