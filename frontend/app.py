@@ -340,6 +340,120 @@ st.markdown(
       .metric-green { border-top:4px solid #34d399 !important; background:linear-gradient(160deg,rgba(52,211,153,.36),#121c31 65%) !important; }
       .metric-pink { border-top:4px solid #f472b6 !important; background:linear-gradient(160deg,rgba(244,114,182,.36),#121c31 65%) !important; }
 
+
+      /* --- Light + dark combination --- */
+      .stApp {
+          background:
+            radial-gradient(800px 420px at 90% -10%, rgba(244,114,182,.28), transparent 60%),
+            radial-gradient(760px 420px at 0% 0%, rgba(124,92,255,.24), transparent 60%),
+            radial-gradient(820px 520px at 50% 115%, rgba(52,211,153,.22), transparent 60%),
+            linear-gradient(160deg,#fdfbf7 0%,#f3f0ff 48%,#e8fbf4 100%) !important;
+          color:#17203a !important;
+      }
+      .stApp p, .stApp li, .stApp span, .stApp label,
+      [data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
+      [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+          color:#26314d !important;
+      }
+      [data-testid="stHeader"] { background:rgba(253,251,247,.85) !important; backdrop-filter:blur(8px); }
+      [data-testid="stBottom"], [data-testid="stBottom"] > div { background:rgba(253,251,247,.92) !important; }
+      /* Dark sidebar stays cinematic */
+      [data-testid="stSidebar"] {
+          background:linear-gradient(180deg,#17113a 0%,#0d1b33 58%,#06302a 130%) !important;
+      }
+      [data-testid="stSidebar"] p, [data-testid="stSidebar"] span,
+      [data-testid="stSidebar"] label, [data-testid="stSidebar"] li { color:#edf2ff !important; }
+      /* Hero: dark cinematic banner on light page */
+      .hero { color:#fff !important; }
+      .hero p { color:#dbe7ff !important; }
+      .hero .section-label { color:#67e8f9 !important; }
+      /* Pastel light cards with dark text */
+      .metric { color:#17203a !important; box-shadow:0 14px 32px rgba(80,70,160,.14); }
+      .metric-label { color:#5b6b8c !important; }
+      .metric-value { color:#17203a !important; text-shadow:none; }
+      .metric-purple { background:linear-gradient(160deg,#ede9fe,#ffffff 72%) !important; }
+      .metric-green { background:linear-gradient(160deg,#d1fae5,#ffffff 72%) !important; }
+      .metric-pink { background:linear-gradient(160deg,#fce7f3,#ffffff 72%) !important; }
+      .doc-card { background:linear-gradient(150deg,#ffffff,#eef6ff) !important; color:#17203a !important; border-color:#c7d7f5 !important; box-shadow:0 10px 26px rgba(80,70,160,.10); }
+      .doc-card .muted, .muted { color:#64748f !important; }
+      [data-testid="stSidebar"] .doc-card { background:linear-gradient(150deg,rgba(34,211,238,.20),rgba(124,92,255,.18),#141d33) !important; color:#edf2ff !important; }
+      [data-testid="stSidebar"] .muted { color:#b8c4de !important; }
+      .section-label { color:#7c5cff !important; }
+      /* Chat: light bubbles, dark text; user tinted blue, assistant tinted green */
+      [data-testid="stChatMessage"] { color:#17203a !important; box-shadow:0 10px 26px rgba(80,70,160,.10); }
+      [data-testid="stChatMessage"] p { color:#26314d !important; }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+          background:linear-gradient(140deg,#dbeafe,#ede9fe) !important; border-color:#93c5fd !important;
+      }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
+          background:linear-gradient(140deg,#ffffff,#d1fae5) !important; border-color:#6ee7b7 !important;
+      }
+      /* Chat input: white with dark text */
+      [data-testid="stChatInput"] {
+          background:#ffffff !important; border:1.5px solid #c4b5fd !important;
+          box-shadow:0 14px 34px rgba(80,70,160,.16) !important;
+      }
+      [data-testid="stChatInput"] textarea { color:#17203a !important; caret-color:#7c5cff !important; }
+      [data-testid="stChatInput"] textarea::placeholder { color:#8a97b5 !important; }
+      [data-testid="stExpander"] summary, [data-testid="stExpander"] p { color:#26314d !important; }
+      .stAlert { color:#17203a !important; }
+
+
+      /* --- Bubble button effects --- */
+      @keyframes bubbleRise { 0%{transform:translateY(0) scale(.6); opacity:0} 25%{opacity:.9} 100%{transform:translateY(-46px) scale(1.15); opacity:0} }
+      @keyframes bubbleFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+      @keyframes jelly { 0%{transform:scale(1,1)} 30%{transform:scale(1.06,.92)} 50%{transform:scale(.96,1.05)} 70%{transform:scale(1.02,.98)} 100%{transform:scale(1,1)} }
+      .stButton > button {
+          position:relative !important; overflow:hidden !important;
+          border-radius:999px !important;
+          box-shadow:0 10px 24px rgba(124,92,255,.35), inset 0 2px 6px rgba(255,255,255,.45), inset 0 -6px 12px rgba(0,0,0,.18) !important;
+          animation:bubbleFloat 3.4s ease-in-out infinite;
+      }
+      .stButton > button::before, .stButton > button::after {
+          content:""; position:absolute; border-radius:50%;
+          background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), rgba(255,255,255,.18) 55%, transparent 72%);
+          pointer-events:none; opacity:0;
+      }
+      .stButton > button::before { width:22px; height:22px; left:16%; bottom:4px; }
+      .stButton > button::after { width:14px; height:14px; right:18%; bottom:2px; }
+      .stButton > button:hover { animation:jelly .55s ease both; }
+      .stButton > button:hover::before { animation:bubbleRise 1.1s ease-out infinite; }
+      .stButton > button:hover::after { animation:bubbleRise 1.1s ease-out .35s infinite; }
+      .stButton > button:active { transform:scale(.94) !important; }
+      /* Bubble chat messages */
+      [data-testid="stChatMessage"] { border-radius:22px !important; position:relative; }
+      [data-testid="stChatMessage"]:hover { transform:translateY(-2px); transition:transform .25s ease; }
+      /* Floating background bubbles */
+      .stApp::before, .stApp::after {
+          content:""; position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+          background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.85), rgba(167,139,250,.22) 55%, transparent 72%);
+      }
+      .stApp::before { width:130px; height:130px; right:5%; top:12%; animation:bubbleFloat 6s ease-in-out infinite; opacity:.55; }
+      .stApp::after { width:84px; height:84px; left:26%; bottom:9%; animation:bubbleFloat 7.5s ease-in-out infinite reverse; opacity:.45; }
+      div[data-testid="stFileUploader"] { border-radius:22px !important; }
+      [data-testid="stChatInput"] { border-radius:999px !important; }
+
+
+      /* --- 3D bubble press effect --- */
+      .stButton > button {
+          transform-style:preserve-3d;
+          box-shadow:0 7px 0 #4c1d95, 0 14px 28px rgba(76,29,149,.38), inset 0 3px 7px rgba(255,255,255,.55), inset 0 -8px 14px rgba(0,0,0,.22) !important;
+          transition:transform .12s ease, box-shadow .12s ease !important;
+      }
+      .stButton > button:hover {
+          transform:translateY(-3px) scale(1.03) !important;
+          box-shadow:0 10px 0 #4c1d95, 0 20px 36px rgba(76,29,149,.42), inset 0 3px 7px rgba(255,255,255,.6), inset 0 -8px 14px rgba(0,0,0,.22) !important;
+      }
+      .stButton > button:active {
+          transform:translateY(6px) scale(.97) !important;
+          box-shadow:0 1px 0 #4c1d95, 0 6px 14px rgba(76,29,149,.35), inset 0 4px 12px rgba(0,0,0,.28) !important;
+      }
+      .metric, .doc-card { transform-style:preserve-3d; }
+      .metric:hover { transform:translateY(-6px) rotateX(4deg) rotateY(-3deg) !important; }
+      .doc-card:hover { transform:translateY(-3px) rotateX(2deg) !important; }
+      [data-testid="stChatInput"] { box-shadow:0 6px 0 rgba(167,139,250,.55), 0 18px 36px rgba(80,70,160,.20) !important; }
+      [data-testid="stChatInput"]:focus-within { transform:translateY(2px); box-shadow:0 3px 0 rgba(167,139,250,.55), 0 12px 28px rgba(80,70,160,.20) !important; }
+
       footer, #MainMenu {
           visibility: hidden;
       }
