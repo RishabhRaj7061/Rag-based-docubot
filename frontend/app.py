@@ -542,6 +542,30 @@ st.markdown(
           background:transparent !important; color:#ffffff !important;
       }
 
+
+      /* Document chat: light background, dark text */
+      [data-testid="stChatMessage"] {
+          background:#ffffff !important; background-color:#ffffff !important;
+          border:1.5px solid #c7d7f5 !important; color:#17203a !important;
+      }
+      [data-testid="stChatMessage"] *, [data-testid="stChatMessage"] p,
+      [data-testid="stChatMessage"] span, [data-testid="stChatMessage"] li,
+      [data-testid="stChatMessage"] div {
+          background:transparent !important; color:#17203a !important;
+      }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+          background:linear-gradient(140deg,#dbeafe,#ede9fe) !important;
+      }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
+          background:linear-gradient(140deg,#ffffff,#d1fae5) !important;
+      }
+      [data-testid="stExpander"], [data-testid="stExpander"] > div,
+      [data-testid="stExpander"] details, [data-testid="stExpander"] summary {
+          background:#ffffff !important; color:#17203a !important;
+          border-color:#c7d7f5 !important;
+      }
+      [data-testid="stExpander"] * { background:transparent !important; color:#26314d !important; }
+
       footer, #MainMenu {
           visibility: hidden;
       }
