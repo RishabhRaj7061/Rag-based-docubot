@@ -480,6 +480,34 @@ st.markdown(
       }
       .stButton > button:disabled p { color:#cbd5e1 !important; background:transparent !important; }
 
+
+      /* --- All text easily visible: dark on light, bright on dark --- */
+      .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+      .stApp p, .stApp li, .stApp label, .stApp span,
+      [data-testid="stMarkdownContainer"] *, [data-testid="stCaptionContainer"] * {
+          color:#1c2745 !important;
+      }
+      .hero h1 { color:#ffffff !important; -webkit-text-fill-color:#ffffff; }
+      .hero p { color:#eef2ff !important; }
+      .hero .section-label { color:#a5f3fc !important; }
+      .stButton > button, .stButton > button p, .stButton > button span { color:#ffffff !important; }
+      [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
+      [data-testid="stSidebar"] p, [data-testid="stSidebar"] li,
+      [data-testid="stSidebar"] label, [data-testid="stSidebar"] span,
+      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
+      [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+          color:#f1f5ff !important;
+      }
+      [data-testid="stSidebar"] .section-label { color:#a5f3fc !important; }
+      [data-testid="stSidebar"] .muted { color:#cbd5f5 !important; }
+      .brand-title { color:transparent !important; -webkit-text-fill-color:transparent; }
+      .metric-label { color:#475569 !important; font-weight:700; }
+      .metric-value { color:#111827 !important; }
+      .muted { color:#475569 !important; }
+      [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] span { color:#1c2745 !important; }
+      [data-testid="stAlert"] * { color:#1c2745 !important; }
+      div[data-testid="stFileUploader"] small, div[data-testid="stFileUploader"] span { color:#e2e8f0 !important; }
+
       footer, #MainMenu {
           visibility: hidden;
       }
