@@ -1,77 +1,82 @@
+"""Lightweight TF-IDF indexing.
 
-from functools import lru_cache
+Replaces sentence-transformers + FAISS, which exceeded the memory limit
+of free hosting (512 MB) and crashed the backend on every upload.
+TF-IDF runs in pure Python with a tiny memory footprint and needs no
+model download, while still giving relevant chunk retrieval for RAG.
+"""
+
+import json
+import math
+import re
+from collections import Counter
 from pathlib import Path
-
-from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 INDEX_DIR = BASE_DIR / "data" / "indexes"
 INDEX_DIR.mkdir(parents=True, exist_ok=True)
 
-# Smaller batches reduce peak memory usage during embedding.
-BATCH_SIZE = 4
+TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
-@lru_cache(maxsize=1)
-def get_embeddings():
-    return HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2",
-        model_kwargs={"device": "cpu"},
-        encode_kwargs={
-            "batch_size": BATCH_SIZE,
-            "normalize_embeddings": True,
-        },
-    )
+def tokenize(text: str) -> list[str]:
+    return TOKEN_RE.findall(text.lower())
 
 
 def save_document_vectors(document_id: str, chunks: list[dict]) -> dict:
     if not chunks:
         raise ValueError("No text chunks available to index.")
 
-    texts = []
-    metadatas = []
-
+    records = []
     for chunk in chunks:
         text = chunk.get("text", "").strip()
         if not text:
             continue
-
-        texts.append(text)
-        metadatas.append({
-            "document_id": document_id,
+        records.append({
+            "text": text,
             "filename": chunk.get("filename", "Unknown document"),
             "page_number": chunk.get(
                 "page_number", chunk.get("page", 1)
             ),
         })
 
-    if not texts:
+    if not records:
         raise ValueError("No valid text chunks found.")
 
-    embeddings = get_embeddings()
-    vector_store = None
+    # Document frequency for IDF.
+    doc_freq: Counter = Counter()
+    tokenized = []
+    for record in records:
+        tokens = tokenize(record["text"])
+        tokenized.append(tokens)
+        doc_freq.update(set(tokens))
 
-    for start in range(0, len(texts), BATCH_SIZE):
-        batch_texts = texts[start:start + BATCH_SIZE]
-        batch_metadatas = metadatas[start:start + BATCH_SIZE]
+    total = len(records)
+    idf = {
+        term: math.log((1 + total) / (1 + freq)) + 1.0
+        for term, freq in doc_freq.items()
+    }
 
-        if vector_store is None:
-            vector_store = FAISS.from_texts(
-                texts=batch_texts,
-                embedding=embeddings,
-                metadatas=batch_metadatas,
-            )
-        else:
-            vector_store.add_texts(
-                texts=batch_texts,
-                metadatas=batch_metadatas,
-            )
+    vectors = []
+    for tokens in tokenized:
+        counts = Counter(tokens)
+        vector = {
+            term: (1 + math.log(count)) * idf[term]
+            for term, count in counts.items()
+        }
+        norm = math.sqrt(sum(value * value for value in vector.values()))
+        if norm:
+            vector = {term: value / norm for term, value in vector.items()}
+        vectors.append(vector)
 
     index_path = INDEX_DIR / document_id
-    vector_store.save_local(str(index_path))
+    index_path.mkdir(parents=True, exist_ok=True)
+    (index_path / "index.json").write_text(
+        json.dumps({"records": records, "idf": idf, "vectors": vectors}),
+        encoding="utf-8",
+    )
 
     return {
-        "vectors_created": len(texts),
-        "embedding_dimensions": 384,
+        "vectors_created": len(records),
+        "embedding_dimensions": len(idf),
     }
