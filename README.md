@@ -140,3 +140,11 @@ GitHub: [@RishabhRaj7061](https://github.com/RishabhRaj7061)
 ## 📄 License
 
 No license has been specified yet. All rights are reserved by default unless a license is added to the repository.
+## Deployment
+
+- **Backend (Render, free web service):** defined in `render.yaml` at the repository root. Build command: `pip install -r requirements.txt`. Start command: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`. Health check path: `/health`.
+  - Environment variable: `GROQ_API_KEY` — set this in the Render service's Environment settings (never commit it to the repository).
+- **Frontend (Streamlit Community Cloud):** deploy from this repository with main file path `frontend/app.py`.
+  - Secret / environment variable: `DOCUBOT_API_URL` — set this in Streamlit Community Cloud app secrets to the Render backend URL (for example `https://rag-based-docubot.onrender.com`).
+
+Note: the FAISS index is stored on local disk, which is ephemeral on Render's free tier, so uploaded documents may need to be re-indexed after the service restarts.
