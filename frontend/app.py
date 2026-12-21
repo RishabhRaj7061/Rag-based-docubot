@@ -236,6 +236,37 @@ st.markdown(
       [data-testid="stSidebar"] { min-width: 320px; }
       [data-testid="stSidebar"] * { overflow-wrap: anywhere; }
 
+
+      /* --- Animated + clean polish --- */
+      @keyframes fadeUp { from {opacity:0; transform:translateY(14px)} to {opacity:1; transform:none} }
+      @keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+      @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+      @keyframes pulseDot { 0%{box-shadow:0 0 0 0 rgba(36,200,165,.55)} 70%{box-shadow:0 0 0 8px rgba(36,200,165,0)} 100%{box-shadow:0 0 0 0 rgba(36,200,165,0)} }
+      .hero, .metric, .doc-card, [data-testid="stChatMessage"] { animation: fadeUp .55s ease both; }
+      .metric { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+      .metric:hover { transform: translateY(-4px); border-color:#24c8a5; box-shadow:0 12px 28px rgba(0,0,0,.35); }
+      .doc-card { transition: border-color .25s ease, transform .25s ease; }
+      .doc-card:hover { border-color:#7c5cff; transform: translateY(-2px); }
+      .hero {
+          background: linear-gradient(120deg, rgba(124,92,255,.28), rgba(36,200,165,.16), rgba(124,92,255,.10), #111a2e);
+          background-size: 220% 220%;
+          animation: fadeUp .55s ease both, gradientShift 9s ease infinite;
+          box-shadow: 0 18px 40px rgba(0,0,0,.30);
+      }
+      .brand-icon { animation: floaty 3.2s ease-in-out infinite; box-shadow:0 10px 24px rgba(124,92,255,.35); }
+      .stButton > button { transition: transform .18s ease, background .18s ease, box-shadow .18s ease !important; }
+      .stButton > button:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.30); }
+      .stButton > button:active { transform: translateY(0) scale(.98); }
+      div[data-testid="stFileUploader"] { transition: border-color .25s ease, background .25s ease; }
+      div[data-testid="stFileUploader"]:hover { border-color:#24c8a5; background:#14213c; }
+      [data-testid="stChatInput"] { transition: border-color .25s ease, box-shadow .25s ease; }
+      [data-testid="stChatInput"]:focus-within { border-color:#24c8a5 !important; box-shadow:0 0 0 3px rgba(36,200,165,.18); }
+      [data-testid="stSidebar"] { box-shadow: 8px 0 28px rgba(0,0,0,.22); }
+      ::-webkit-scrollbar { width:9px; height:9px; }
+      ::-webkit-scrollbar-thumb { background:#2a3856; border-radius:99px; }
+      ::-webkit-scrollbar-thumb:hover { background:#3c4b6c; }
+      @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
       footer, #MainMenu {
           visibility: hidden;
       }
