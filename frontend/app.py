@@ -454,6 +454,32 @@ st.markdown(
       [data-testid="stChatInput"] { box-shadow:0 6px 0 rgba(167,139,250,.55), 0 18px 36px rgba(80,70,160,.20) !important; }
       [data-testid="stChatInput"]:focus-within { transform:translateY(2px); box-shadow:0 3px 0 rgba(167,139,250,.55), 0 12px 28px rgba(80,70,160,.20) !important; }
 
+
+      /* --- Readability fixes: hero + info boxes --- */
+      .hero {
+          background:linear-gradient(120deg,#2e1065 0%,#1e3a8a 45%,#831843 80%,#064e3b 115%) !important;
+          background-size:220% 220% !important;
+      }
+      .hero h1 { color:#ffffff !important; -webkit-text-fill-color:#ffffff; background:none !important; }
+      .hero p { color:#e0e7ff !important; }
+      .hero .section-label { color:#67e8f9 !important; }
+      [data-testid="stAlert"] {
+          background:linear-gradient(140deg,#ede9fe,#dbeafe) !important;
+          border:1px solid #a78bfa !important; border-radius:16px !important;
+      }
+      [data-testid="stAlert"] p, [data-testid="stAlert"] span,
+      [data-testid="stAlert"] div { color:#26314d !important; }
+
+
+      /* Button text blends into button, no dark box behind label */
+      .stButton > button p, .stButton > button span, .stButton > button div {
+          background:transparent !important;
+          color:#ffffff !important;
+          margin:0 !important; padding:0 !important;
+          box-shadow:none !important;
+      }
+      .stButton > button:disabled p { color:#cbd5e1 !important; background:transparent !important; }
+
       footer, #MainMenu {
           visibility: hidden;
       }
