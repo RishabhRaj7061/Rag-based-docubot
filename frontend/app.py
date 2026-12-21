@@ -527,6 +527,21 @@ st.markdown(
           background:transparent !important; color:#ffffff !important;
       }
 
+
+      /* Sidebar status box: dark green, white readable text */
+      [data-testid="stSidebar"] [data-testid="stAlert"],
+      [data-testid="stSidebar"] [data-testid="stAlert"] > div,
+      [data-testid="stSidebar"] div[data-baseweb="notification"],
+      [data-testid="stSidebar"] div[data-baseweb="notification"] > div {
+          background:linear-gradient(140deg,#064e3b,#065f46) !important;
+          background-color:#064e3b !important;
+          border:1px solid #34d399 !important;
+      }
+      [data-testid="stSidebar"] [data-testid="stAlert"] *,
+      [data-testid="stSidebar"] div[data-baseweb="notification"] * {
+          background:transparent !important; color:#ffffff !important;
+      }
+
       footer, #MainMenu {
           visibility: hidden;
       }
