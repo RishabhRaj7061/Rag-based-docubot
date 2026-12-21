@@ -508,6 +508,25 @@ st.markdown(
       [data-testid="stAlert"] * { color:#1c2745 !important; }
       div[data-testid="stFileUploader"] small, div[data-testid="stFileUploader"] span { color:#e2e8f0 !important; }
 
+
+      /* Final: alert/info box + button label outline */
+      [data-testid="stAlert"], [data-testid="stAlert"] > div,
+      [data-testid="stNotification"], [data-testid="stNotification"] > div,
+      div[data-baseweb="notification"], div[data-baseweb="notification"] > div {
+          background:linear-gradient(140deg,#ede9fe,#dbeafe) !important;
+          background-color:#e6e2ff !important;
+          border:1px solid #a78bfa !important; border-radius:16px !important;
+          color:#1c2745 !important;
+      }
+      [data-testid="stAlert"] *, [data-testid="stNotification"] *,
+      div[data-baseweb="notification"] * {
+          background:transparent !important; color:#1c2745 !important;
+      }
+      .stButton > button *, .stButton > button p, .stButton > button span, .stButton > button div {
+          border:none !important; outline:none !important; box-shadow:none !important;
+          background:transparent !important; color:#ffffff !important;
+      }
+
       footer, #MainMenu {
           visibility: hidden;
       }
