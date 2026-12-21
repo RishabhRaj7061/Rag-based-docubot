@@ -8,7 +8,7 @@ import streamlit as st
 
 # ----------------------------- Configuration -----------------------------
 
-_DEFAULT_API_URL = "https://rag-based-docubot.onrender.com"
+_DEFAULT_API_URL = "https://rag-based-docubot-7krr.onrender.com"
 
 
 def _get_api_url():
@@ -178,6 +178,63 @@ st.markdown(
       .stAlert {
           border-radius: 12px;
       }
+
+
+      /* --- Contrast fixes: readable text everywhere on dark theme --- */
+      .stApp, .stApp p, .stApp li, .stApp span, .stApp label,
+      [data-testid="stSidebar"], [data-testid="stSidebar"] p,
+      [data-testid="stSidebar"] span, [data-testid="stSidebar"] label,
+      [data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
+      [data-testid="stChatMessage"], [data-testid="stChatMessage"] p,
+      [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+      .brand-title, .doc-card, .metric {
+          color: #edf2ff !important;
+      }
+      [data-testid="stHeader"] { background: #0b1020 !important; }
+      [data-testid="stBottom"], [data-testid="stBottom"] > div {
+          background: #0b1020 !important;
+      }
+      [data-testid="stChatInput"] {
+          background: #121c31 !important;
+          border: 1px solid #2a3856 !important;
+          border-radius: 14px !important;
+      }
+      [data-testid="stChatInput"] textarea {
+          color: #f5f7ff !important;
+          caret-color: #24c8a5 !important;
+          background: transparent !important;
+      }
+      [data-testid="stChatInput"] textarea::placeholder { color: #9aa8c5 !important; }
+      .stButton > button, .stButton > button p {
+          background: #1a2742 !important;
+          color: #edf2ff !important;
+          border: 1px solid #2a3856 !important;
+      }
+      .stButton > button:hover { background: #22345c !important; }
+      .stButton > button:disabled, .stButton > button:disabled p {
+          background: #141d33 !important;
+          color: #7e8db0 !important;
+      }
+      .stTextInput input, .stTextArea textarea {
+          color: #f5f7ff !important;
+          caret-color: #24c8a5 !important;
+      }
+      [data-baseweb="select"] > div, [data-baseweb="select"] span,
+      [data-baseweb="popover"], [data-baseweb="menu"], [data-baseweb="menu"] li {
+          background-color: #121c31 !important;
+          color: #edf2ff !important;
+      }
+      div[data-testid="stFileUploader"] section,
+      div[data-testid="stFileUploader"] small,
+      div[data-testid="stFileUploader"] span {
+          color: #c6d2ea !important;
+          white-space: normal !important;
+          overflow-wrap: anywhere;
+      }
+      [data-testid="stExpander"] summary,
+      [data-testid="stExpander"] p { color: #edf2ff !important; }
+      [data-testid="stSidebar"] { min-width: 320px; }
+      [data-testid="stSidebar"] * { overflow-wrap: anywhere; }
 
       footer, #MainMenu {
           visibility: hidden;
@@ -638,7 +695,13 @@ with col2:
 
 with col3:
     active_id = st.session_state.get("selected_document_id", "")
-    active_text = "Selected" if active_id else "None selected"
+    active_doc = next(
+        (doc for doc in documents if document_id(doc) == active_id), {}
+    )
+    active_text = (
+        html.escape(display_name(active_doc))
+        if active_id else "None selected"
+    )
 
     st.markdown(
         f"""
