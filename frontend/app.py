@@ -267,6 +267,74 @@ st.markdown(
       ::-webkit-scrollbar-thumb:hover { background:#3c4b6c; }
       @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 
+
+      /* --- Cinematic multi-colour redesign --- */
+      @keyframes aurora { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+      @keyframes glowPulse { 0%,100%{box-shadow:0 0 24px rgba(124,92,255,.35)} 50%{box-shadow:0 0 44px rgba(36,200,165,.45)} }
+      .stApp {
+          background:
+            radial-gradient(900px 500px at 8% -10%, rgba(124,92,255,.35), transparent 60%),
+            radial-gradient(800px 480px at 95% 0%, rgba(255,92,168,.22), transparent 60%),
+            radial-gradient(900px 600px at 50% 115%, rgba(36,200,165,.20), transparent 60%),
+            linear-gradient(160deg,#070a18 0%,#0b1026 45%,#0a1428 100%) !important;
+          background-size:180% 180%;
+          animation: aurora 16s ease infinite;
+      }
+      [data-testid="stSidebar"] {
+          background: linear-gradient(180deg,#141033 0%,#0d1b33 55%,#06231f 130%) !important;
+          border-right:1px solid rgba(124,92,255,.45) !important;
+      }
+      .brand-title {
+          background:linear-gradient(90deg,#a78bfa,#22d3ee,#34d399,#f472b6);
+          -webkit-background-clip:text; background-clip:text; color:transparent !important;
+      }
+      .hero {
+          border:1px solid rgba(167,139,250,.55) !important;
+          background:linear-gradient(120deg,rgba(124,92,255,.38),rgba(34,211,238,.18),rgba(244,114,182,.22),rgba(52,211,153,.16)) !important;
+          background-size:240% 240% !important;
+          animation: fadeUp .55s ease both, aurora 8s ease infinite, glowPulse 5s ease-in-out infinite !important;
+          backdrop-filter: blur(10px);
+      }
+      .hero h1 {
+          background:linear-gradient(90deg,#ffffff,#a5f3fc,#fbcfe8);
+          -webkit-background-clip:text; background-clip:text; color:transparent !important;
+          text-shadow:none; letter-spacing:-.5px;
+      }
+      /* Each metric card its own colour */
+      div[data-testid="column"]:nth-of-type(1) .metric { border-top:4px solid #a78bfa !important; background:linear-gradient(160deg,rgba(124,92,255,.28),#121c31 65%) !important; }
+      div[data-testid="column"]:nth-of-type(2) .metric { border-top:4px solid #34d399 !important; background:linear-gradient(160deg,rgba(52,211,153,.26),#121c31 65%) !important; }
+      div[data-testid="column"]:nth-of-type(3) .metric { border-top:4px solid #f472b6 !important; background:linear-gradient(160deg,rgba(244,114,182,.26),#121c31 65%) !important; }
+      .metric-value { text-shadow:0 2px 18px rgba(255,255,255,.18); }
+      .doc-card { background:linear-gradient(150deg,rgba(34,211,238,.16),rgba(124,92,255,.14),#121c31 70%) !important; border-color:rgba(34,211,238,.45) !important; }
+      .section-label { color:#67e8f9 !important; }
+      .muted { color:#b8c4de !important; }
+      .stButton > button {
+          background:linear-gradient(120deg,#7c5cff,#2563eb) !important;
+          border:none !important; color:#fff !important;
+      }
+      .stButton > button:hover { background:linear-gradient(120deg,#9333ea,#0891b2) !important; }
+      .stButton > button:disabled { background:#1e293b !important; color:#94a3b8 !important; }
+      div[data-testid="stFileUploader"] {
+          background:linear-gradient(150deg,rgba(52,211,153,.14),rgba(34,211,238,.10),#101a30) !important;
+          border:1.5px dashed #34d399 !important;
+      }
+      [data-testid="stChatMessage"] { backdrop-filter:blur(8px); }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
+          background:linear-gradient(140deg,rgba(37,99,235,.34),rgba(124,92,255,.22)) !important;
+          border-color:rgba(96,165,250,.6) !important;
+      }
+      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
+          background:linear-gradient(140deg,rgba(52,211,153,.24),rgba(244,114,182,.14)) !important;
+          border-color:rgba(52,211,153,.55) !important;
+      }
+      [data-testid="stChatInput"] {
+          background:linear-gradient(120deg,#151038,#0b2233) !important;
+          border:1px solid rgba(167,139,250,.65) !important;
+          box-shadow:0 10px 34px rgba(0,0,0,.45), 0 0 22px rgba(124,92,255,.22) !important;
+      }
+      [data-baseweb="select"] > div { border-color:rgba(244,114,182,.5) !important; }
+      ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#7c5cff,#0891b2,#34d399) !important; }
+
       footer, #MainMenu {
           visibility: hidden;
       }
