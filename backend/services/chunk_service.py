@@ -1,24 +1,16 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-
 def chunk_pages(
     pages: list[dict],
     filename: str,
     document_id: str,
 ) -> list[dict]:
-    """
-    Split extracted PDF page text into smaller chunks.
-    Supports page dictionaries containing either 'content' or 'text'.
-    """
+    """Split extracted PDF page text into smaller chunks."""
 
     if not pages:
         return []
 
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=800,
-        chunk_overlap=150,
-        separators=["\n\n", "\n", " ", ""],
-    )
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=150, separators=['\n\n', '\n', ' ', ''])
 
     chunks = []
 
@@ -34,13 +26,6 @@ def chunk_pages(
         text_parts = text_splitter.split_text(page_text.strip())
 
         for part in text_parts:
-            chunks.append(
-                {
-                    "text": part,
-                    "document_id": str(document_id),
-                    "filename": filename,
-                    "page_number": page_number,
-                }
-            )
+            chunks.append({'text': part, 'document_id': str(document_id), 'filename': filename, 'page_number': page_number})
 
     return chunks

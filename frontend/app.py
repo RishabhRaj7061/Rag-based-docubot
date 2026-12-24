@@ -1,4 +1,3 @@
-
 import os
 import html
 from typing import Any
@@ -6,10 +5,7 @@ from typing import Any
 import requests
 import streamlit as st
 
-# ----------------------------- Configuration -----------------------------
-
 _DEFAULT_API_URL = "https://rag-based-docubot-7krr.onrender.com"
-
 
 def _get_api_url():
     env_url = os.getenv("DOCUBOT_API_URL")
@@ -25,595 +21,272 @@ def _get_api_url():
 
     return _DEFAULT_API_URL
 
-
 _URL = _get_api_url()
 REQUEST_TIMEOUT = 180
 
-st.set_page_config(
-    page_title="DocuBot | Document AI",
-    page_icon="📚",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
-
-# ----------------------------- Styling ------------------------------------
+st.set_page_config(page_title='DocuBot | Document AI', page_icon='📚', layout='wide', initial_sidebar_state='collapsed')
 
 st.markdown(
     """
-    <style>
-      @import url(
-        'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap'
-      );
-
-      html, body, [class*="css"] {
-          font-family: 'DM Sans', sans-serif;
-      }
-
-      .stApp {
-          background: #0b1020;
-          color: #edf2ff;
-      }
-
-      [data-testid="stSidebar"] {
-          background: #10172a;
-          border-right: 1px solid #26314b;
-      }
-
-      [data-testid="stSidebar"] > div {
-          padding-top: 1.4rem;
-      }
-
-      .brand {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 6px;
-      }
-
-      .brand-icon {
-          width: 44px;
-          height: 44px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 14px;
-          background: linear-gradient(135deg, #7c5cff, #24c8a5);
-          font-size: 24px;
-      }
-
-      .brand-title {
-          font-family: 'Manrope', sans-serif;
-          font-size: 28px;
-          font-weight: 800;
-          letter-spacing: -1px;
-      }
-
-      .muted {
-          color: #9aa8c5;
-      }
-
-      .hero {
-          padding: 28px 30px;
-          border: 1px solid #26314b;
-          border-radius: 22px;
-          background:
-              linear-gradient(
-                  120deg,
-                  rgba(124, 92, 255, .18),
-                  rgba(36, 200, 165, .08)
-              ),
-              #111a2e;
-          margin-bottom: 22px;
-      }
-
-      .hero h1 {
-          font-family: 'Manrope', sans-serif;
-          font-size: 32px;
-          margin: 0 0 8px 0;
-          color: #f6f8ff;
-      }
-
-      .hero p {
-          color: #aebbd5;
-          margin: 0;
-          font-size: 15px;
-      }
-
-      .section-label {
-          color: #9eadd0;
-          font-size: 12px;
-          font-weight: 700;
-          letter-spacing: 1.4px;
-          text-transform: uppercase;
-          margin: 12px 0 10px;
-      }
-
-      .metric {
-          background: #121c31;
-          border: 1px solid #283653;
-          padding: 15px 16px;
-          border-radius: 15px;
-      }
-
-      .metric-label {
-          color: #9eacc8;
-          font-size: 12px;
-      }
-
-      .metric-value {
-          color: #f5f7ff;
-          font-size: 22px;
-          font-weight: 800;
-          margin-top: 4px;
-      }
-
-      .doc-card {
-          background: #121c31;
-          border: 1px solid #283653;
-          padding: 13px 14px;
-          border-radius: 13px;
-          margin: 8px 0;
-      }
-
-      .stButton > button {
-          border-radius: 11px;
-          font-weight: 600;
-          min-height: 38px;
-      }
-
-      .stTextInput input,
-      .stTextArea textarea,
-      [data-baseweb="select"] > div {
-          background-color: #121c31 !important;
-          border-color: #2a3856 !important;
-          border-radius: 12px !important;
-      }
-
-      [data-testid="stChatMessage"] {
-          border: 1px solid #263550;
-          border-radius: 16px;
-          background: #111a2c;
-      }
-
-      .stAlert {
-          border-radius: 12px;
-      }
-
-
-      /* --- Contrast fixes: readable text everywhere on dark theme --- */
-      .stApp, .stApp p, .stApp li, .stApp span, .stApp label,
-      [data-testid="stSidebar"], [data-testid="stSidebar"] p,
-      [data-testid="stSidebar"] span, [data-testid="stSidebar"] label,
-      [data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
-      [data-testid="stChatMessage"], [data-testid="stChatMessage"] p,
-      [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
-      .brand-title, .doc-card, .metric {
-          color: #edf2ff !important;
-      }
-      [data-testid="stHeader"] { background: #0b1020 !important; }
-      [data-testid="stBottom"], [data-testid="stBottom"] > div {
-          background: #0b1020 !important;
-      }
-      [data-testid="stChatInput"] {
-          background: #121c31 !important;
-          border: 1px solid #2a3856 !important;
-          border-radius: 14px !important;
-      }
-      [data-testid="stChatInput"] textarea {
-          color: #f5f7ff !important;
-          caret-color: #24c8a5 !important;
-          background: transparent !important;
-      }
-      [data-testid="stChatInput"] textarea::placeholder { color: #9aa8c5 !important; }
-      .stButton > button, .stButton > button p {
-          background: #1a2742 !important;
-          color: #edf2ff !important;
-          border: 1px solid #2a3856 !important;
-      }
-      .stButton > button:hover { background: #22345c !important; }
-      .stButton > button:disabled, .stButton > button:disabled p {
-          background: #141d33 !important;
-          color: #7e8db0 !important;
-      }
-      .stTextInput input, .stTextArea textarea {
-          color: #f5f7ff !important;
-          caret-color: #24c8a5 !important;
-      }
-      [data-baseweb="select"] > div, [data-baseweb="select"] span,
-      [data-baseweb="popover"], [data-baseweb="menu"], [data-baseweb="menu"] li {
-          background-color: #121c31 !important;
-          color: #edf2ff !important;
-      }
-      div[data-testid="stFileUploader"] section,
-      div[data-testid="stFileUploader"] small,
-      div[data-testid="stFileUploader"] span {
-          color: #c6d2ea !important;
-          white-space: normal !important;
-          overflow-wrap: anywhere;
-      }
-      [data-testid="stExpander"] summary,
-      [data-testid="stExpander"] p { color: #edf2ff !important; }
-      [data-testid="stSidebar"] { display: none !important; }
-        .stApp { background: linear-gradient(135deg,#ffffff,#f5f5f7 55%,#e8e8ed) !important; color:#3b2314 !important; animation: beigeShift 12s ease-in-out infinite alternate; }
-        @keyframes beigeShift { from { background-position:0% 50%; } to { background-position:100% 50%; } }
-        .stApp h1, .stApp h2, .stApp h3 { color:#3b2314 !important; background: linear-gradient(90deg,transparent,rgba(210,164,105,.55),transparent); background-size:200% 45%; background-repeat:no-repeat; background-position:0 88%; animation: textSweep 3.5s ease-in-out infinite, fadeUp .8s ease both; }
-        @keyframes textSweep { 0% { background-position:120% 88%; } 100% { background-position:-120% 88%; } }
-        @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
-        .stApp h1::after { content:' ✋'; display:inline-block; transform-origin:70% 70%; animation: handWave 1.8s ease-in-out infinite; }
-        @keyframes handWave { 0%,100% { transform:rotate(0deg); } 20% { transform:rotate(18deg); } 40% { transform:rotate(-10deg); } 60% { transform:rotate(14deg); } 80% { transform:rotate(-6deg); } }
-        .stButton > button { background:linear-gradient(135deg,#0071e3,#0066cc) !important; color:#f7ecd9 !important; border:1px solid #8a5a2b !important; border-radius:999px !important; transition:transform .25s ease, box-shadow .25s ease !important; }
-        .stButton > button:hover { transform:translateY(-2px) scale(1.01); box-shadow:0 10px 24px rgba(59,35,20,.35) !important; }
-        [data-testid="stFileUploaderDropzone"] { background:#fff8ec !important; border:2px dashed #8a5a2b !important; border-radius:18px !important; }
-        [data-testid="stVerticalBlockBorderWrapper"] { background:rgba(255,248,236,.72) !important; border:1px solid #d8bd93 !important; border-radius:20px !important; animation:fadeUp .9s ease both; }
-        @media (prefers-reduced-motion: reduce) { .stApp, .stApp h1, .stApp h1::after { animation:none !important; } }
-        [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarResizeHandle"] { display: none !important; }
-        [data-testid="stSidebar"] { transform: none !important; transition: none !important; }
-      [data-testid="stSidebar"] * { overflow-wrap: anywhere; }
-
-
-      /* --- Animated + clean polish --- */
-      @keyframes fadeUp { from {opacity:0; transform:translateY(14px)} to {opacity:1; transform:none} }
-      @keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-      @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-      @keyframes pulseDot { 0%{box-shadow:0 0 0 0 rgba(36,200,165,.55)} 70%{box-shadow:0 0 0 8px rgba(36,200,165,0)} 100%{box-shadow:0 0 0 0 rgba(36,200,165,0)} }
-      .hero, .metric, .doc-card, [data-testid="stChatMessage"] { animation: fadeUp .55s ease both; }
-      .metric { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
-      .metric:hover { transform: translateY(-4px); border-color:#24c8a5; box-shadow:0 12px 28px rgba(0,0,0,.35); }
-      .doc-card { transition: border-color .25s ease, transform .25s ease; }
-      .doc-card:hover { border-color:#7c5cff; transform: translateY(-2px); }
-      .hero {
-          background: linear-gradient(120deg, rgba(124,92,255,.28), rgba(36,200,165,.16), rgba(124,92,255,.10), #111a2e);
-          background-size: 220% 220%;
-          animation: fadeUp .55s ease both, gradientShift 9s ease infinite;
-          box-shadow: 0 18px 40px rgba(0,0,0,.30);
-      }
-      .brand-icon { animation: floaty 3.2s ease-in-out infinite; box-shadow:0 10px 24px rgba(124,92,255,.35); }
-      .stButton > button { transition: transform .18s ease, background .18s ease, box-shadow .18s ease !important; }
-      .stButton > button:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.30); }
-      .stButton > button:active { transform: translateY(0) scale(.98); }
-      div[data-testid="stFileUploader"] { transition: border-color .25s ease, background .25s ease; }
-      div[data-testid="stFileUploader"]:hover { border-color:#24c8a5; background:#14213c; }
-      [data-testid="stChatInput"] { transition: border-color .25s ease, box-shadow .25s ease; }
-      [data-testid="stChatInput"]:focus-within { border-color:#24c8a5 !important; box-shadow:0 0 0 3px rgba(36,200,165,.18); }
-      [data-testid="stSidebar"] { box-shadow: 8px 0 28px rgba(0,0,0,.22); }
-      ::-webkit-scrollbar { width:9px; height:9px; }
-      ::-webkit-scrollbar-thumb { background:#2a3856; border-radius:99px; }
-      ::-webkit-scrollbar-thumb:hover { background:#3c4b6c; }
-      @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
-
-
-      /* --- Cinematic multi-colour redesign --- */
-      @keyframes aurora { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-      @keyframes glowPulse { 0%,100%{box-shadow:0 0 24px rgba(124,92,255,.35)} 50%{box-shadow:0 0 44px rgba(36,200,165,.45)} }
-      .stApp {
-          background:
-            radial-gradient(900px 500px at 8% -10%, rgba(124,92,255,.35), transparent 60%),
-            radial-gradient(800px 480px at 95% 0%, rgba(255,92,168,.22), transparent 60%),
-            radial-gradient(900px 600px at 50% 115%, rgba(36,200,165,.20), transparent 60%),
-            linear-gradient(160deg,#070a18 0%,#0b1026 45%,#0a1428 100%) !important;
-          background-size:180% 180%;
-          animation: aurora 16s ease infinite;
-      }
-      [data-testid="stSidebar"] {
-          background: linear-gradient(180deg,#141033 0%,#0d1b33 55%,#06231f 130%) !important;
-          border-right:1px solid rgba(124,92,255,.45) !important;
-      }
-      .brand-title {
-          background:linear-gradient(90deg,#a78bfa,#22d3ee,#34d399,#f472b6);
-          -webkit-background-clip:text; background-clip:text; color:transparent !important;
-      }
-      .hero {
-          border:1px solid rgba(167,139,250,.55) !important;
-          background:linear-gradient(120deg,rgba(124,92,255,.38),rgba(34,211,238,.18),rgba(244,114,182,.22),rgba(52,211,153,.16)) !important;
-          background-size:240% 240% !important;
-          animation: fadeUp .55s ease both, aurora 8s ease infinite, glowPulse 5s ease-in-out infinite !important;
-          backdrop-filter: blur(10px);
-      }
-      .hero h1 {
-          background:linear-gradient(90deg,#ffffff,#a5f3fc,#fbcfe8);
-          -webkit-background-clip:text; background-clip:text; color:transparent !important;
-          text-shadow:none; letter-spacing:-.5px;
-      }
-      /* Each metric card its own colour */
-      div[data-testid="column"]:nth-of-type(1) .metric { border-top:4px solid #a78bfa !important; background:linear-gradient(160deg,rgba(124,92,255,.28),#121c31 65%) !important; }
-      div[data-testid="column"]:nth-of-type(2) .metric { border-top:4px solid #34d399 !important; background:linear-gradient(160deg,rgba(52,211,153,.26),#121c31 65%) !important; }
-      div[data-testid="column"]:nth-of-type(3) .metric { border-top:4px solid #f472b6 !important; background:linear-gradient(160deg,rgba(244,114,182,.26),#121c31 65%) !important; }
-      .metric-value { text-shadow:0 2px 18px rgba(255,255,255,.18); }
-      .doc-card { background:linear-gradient(150deg,rgba(34,211,238,.16),rgba(124,92,255,.14),#121c31 70%) !important; border-color:rgba(34,211,238,.45) !important; }
-      .section-label { color:#67e8f9 !important; }
-      .muted { color:#b8c4de !important; }
-      .stButton > button {
-          background:linear-gradient(120deg,#7c5cff,#2563eb) !important;
-          border:none !important; color:#fff !important;
-      }
-      .stButton > button:hover { background:linear-gradient(120deg,#9333ea,#0891b2) !important; }
-      .stButton > button:disabled { background:#1e293b !important; color:#94a3b8 !important; }
-      div[data-testid="stFileUploader"] {
-          background:linear-gradient(150deg,rgba(52,211,153,.14),rgba(34,211,238,.10),#101a30) !important;
-          border:1.5px dashed #34d399 !important;
-      }
-      [data-testid="stChatMessage"] { backdrop-filter:blur(8px); }
-      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-          background:linear-gradient(140deg,rgba(37,99,235,.34),rgba(124,92,255,.22)) !important;
-          border-color:rgba(96,165,250,.6) !important;
-      }
-      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-          background:linear-gradient(140deg,rgba(52,211,153,.24),rgba(244,114,182,.14)) !important;
-          border-color:rgba(52,211,153,.55) !important;
-      }
-      [data-testid="stChatInput"] {
-          background:linear-gradient(120deg,#151038,#0b2233) !important;
-          border:1px solid rgba(167,139,250,.65) !important;
-          box-shadow:0 10px 34px rgba(0,0,0,.45), 0 0 22px rgba(124,92,255,.22) !important;
-      }
-      [data-baseweb="select"] > div { border-color:rgba(244,114,182,.5) !important; }
-      ::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#7c5cff,#0891b2,#34d399) !important; }
-
-
-      .metric-purple { border-top:4px solid #a78bfa !important; background:linear-gradient(160deg,rgba(124,92,255,.38),#121c31 65%) !important; }
-      .metric-green { border-top:4px solid #34d399 !important; background:linear-gradient(160deg,rgba(52,211,153,.36),#121c31 65%) !important; }
-      .metric-pink { border-top:4px solid #f472b6 !important; background:linear-gradient(160deg,rgba(244,114,182,.36),#121c31 65%) !important; }
-
-
-      /* --- Light + dark combination --- */
-      .stApp {
-          background:
-            radial-gradient(800px 420px at 90% -10%, rgba(244,114,182,.28), transparent 60%),
-            radial-gradient(760px 420px at 0% 0%, rgba(124,92,255,.24), transparent 60%),
-            radial-gradient(820px 520px at 50% 115%, rgba(52,211,153,.22), transparent 60%),
-            linear-gradient(160deg,#fdfbf7 0%,#f3f0ff 48%,#e8fbf4 100%) !important;
-          color:#17203a !important;
-      }
-      .stApp p, .stApp li, .stApp span, .stApp label,
-      [data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
-      [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
-          color:#26314d !important;
-      }
-      [data-testid="stHeader"] { background:rgba(253,251,247,.85) !important; backdrop-filter:blur(8px); }
-      [data-testid="stBottom"], [data-testid="stBottom"] > div { background:rgba(253,251,247,.92) !important; }
-      /* Dark sidebar stays cinematic */
-      [data-testid="stSidebar"] {
-          background:linear-gradient(180deg,#17113a 0%,#0d1b33 58%,#06302a 130%) !important;
-      }
-      [data-testid="stSidebar"] p, [data-testid="stSidebar"] span,
-      [data-testid="stSidebar"] label, [data-testid="stSidebar"] li { color:#edf2ff !important; }
-      /* Hero: dark cinematic banner on light page */
-      .hero { color:#fff !important; }
-      .hero p { color:#dbe7ff !important; }
-      .hero .section-label { color:#67e8f9 !important; }
-      /* Pastel light cards with dark text */
-      .metric { color:#17203a !important; box-shadow:0 14px 32px rgba(80,70,160,.14); }
-      .metric-label { color:#5b6b8c !important; }
-      .metric-value { color:#17203a !important; text-shadow:none; }
-      .metric-purple { background:linear-gradient(160deg,#ede9fe,#ffffff 72%) !important; }
-      .metric-green { background:linear-gradient(160deg,#d1fae5,#ffffff 72%) !important; }
-      .metric-pink { background:linear-gradient(160deg,#fce7f3,#ffffff 72%) !important; }
-      .doc-card { background:linear-gradient(150deg,#ffffff,#eef6ff) !important; color:#17203a !important; border-color:#c7d7f5 !important; box-shadow:0 10px 26px rgba(80,70,160,.10); }
-      .doc-card .muted, .muted { color:#64748f !important; }
-      [data-testid="stSidebar"] .doc-card { background:linear-gradient(150deg,rgba(34,211,238,.20),rgba(124,92,255,.18),#141d33) !important; color:#edf2ff !important; }
-      [data-testid="stSidebar"] .muted { color:#b8c4de !important; }
-      .section-label { color:#7c5cff !important; }
-      /* Chat: light bubbles, dark text; user tinted blue, assistant tinted green */
-      [data-testid="stChatMessage"] { color:#17203a !important; box-shadow:0 10px 26px rgba(80,70,160,.10); }
-      [data-testid="stChatMessage"] p { color:#26314d !important; }
-      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-          background:linear-gradient(140deg,#dbeafe,#ede9fe) !important; border-color:#93c5fd !important;
-      }
-      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-          background:linear-gradient(140deg,#ffffff,#d1fae5) !important; border-color:#6ee7b7 !important;
-      }
-      /* Chat input: white with dark text */
-      [data-testid="stChatInput"] {
-          background:#ffffff !important; border:1.5px solid #c4b5fd !important;
-          box-shadow:0 14px 34px rgba(80,70,160,.16) !important;
-      }
-      [data-testid="stChatInput"] textarea { color:#17203a !important; caret-color:#7c5cff !important; }
-      [data-testid="stChatInput"] textarea::placeholder { color:#8a97b5 !important; }
-      [data-testid="stExpander"] summary, [data-testid="stExpander"] p { color:#26314d !important; }
-      .stAlert { color:#17203a !important; }
-
-
-      /* --- Bubble button effects --- */
-      @keyframes bubbleRise { 0%{transform:translateY(0) scale(.6); opacity:0} 25%{opacity:.9} 100%{transform:translateY(-46px) scale(1.15); opacity:0} }
-      @keyframes bubbleFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-      @keyframes jelly { 0%{transform:scale(1,1)} 30%{transform:scale(1.06,.92)} 50%{transform:scale(.96,1.05)} 70%{transform:scale(1.02,.98)} 100%{transform:scale(1,1)} }
-      .stButton > button {
-          position:relative !important; overflow:hidden !important;
-          border-radius:999px !important;
-          box-shadow:0 10px 24px rgba(124,92,255,.35), inset 0 2px 6px rgba(255,255,255,.45), inset 0 -6px 12px rgba(0,0,0,.18) !important;
-          animation:bubbleFloat 3.4s ease-in-out infinite;
-      }
-      .stButton > button::before, .stButton > button::after {
-          content:""; position:absolute; border-radius:50%;
-          background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.95), rgba(255,255,255,.18) 55%, transparent 72%);
-          pointer-events:none; opacity:0;
-      }
-      .stButton > button::before { width:22px; height:22px; left:16%; bottom:4px; }
-      .stButton > button::after { width:14px; height:14px; right:18%; bottom:2px; }
-      .stButton > button:hover { animation:jelly .55s ease both; }
-      .stButton > button:hover::before { animation:bubbleRise 1.1s ease-out infinite; }
-      .stButton > button:hover::after { animation:bubbleRise 1.1s ease-out .35s infinite; }
-      .stButton > button:active { transform:scale(.94) !important; }
-      /* Bubble chat messages */
-      [data-testid="stChatMessage"] { border-radius:22px !important; position:relative; }
-      [data-testid="stChatMessage"]:hover { transform:translateY(-2px); transition:transform .25s ease; }
-      /* Floating background bubbles */
-      .stApp::before, .stApp::after {
-          content:""; position:fixed; border-radius:50%; pointer-events:none; z-index:0;
-          background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.85), rgba(167,139,250,.22) 55%, transparent 72%);
-      }
-      .stApp::before { width:130px; height:130px; right:5%; top:12%; animation:bubbleFloat 6s ease-in-out infinite; opacity:.55; }
-      .stApp::after { width:84px; height:84px; left:26%; bottom:9%; animation:bubbleFloat 7.5s ease-in-out infinite reverse; opacity:.45; }
-      div[data-testid="stFileUploader"] { border-radius:22px !important; }
-      [data-testid="stChatInput"] { border-radius:999px !important; }
-
-
-      /* --- 3D bubble press effect --- */
-      .stButton > button {
-          transform-style:preserve-3d;
-          box-shadow:0 7px 0 #4c1d95, 0 14px 28px rgba(76,29,149,.38), inset 0 3px 7px rgba(255,255,255,.55), inset 0 -8px 14px rgba(0,0,0,.22) !important;
-          transition:transform .12s ease, box-shadow .12s ease !important;
-      }
-      .stButton > button:hover {
-          transform:translateY(-3px) scale(1.03) !important;
-          box-shadow:0 10px 0 #4c1d95, 0 20px 36px rgba(76,29,149,.42), inset 0 3px 7px rgba(255,255,255,.6), inset 0 -8px 14px rgba(0,0,0,.22) !important;
-      }
-      .stButton > button:active {
-          transform:translateY(6px) scale(.97) !important;
-          box-shadow:0 1px 0 #4c1d95, 0 6px 14px rgba(76,29,149,.35), inset 0 4px 12px rgba(0,0,0,.28) !important;
-      }
-      .metric, .doc-card { transform-style:preserve-3d; }
-      .metric:hover { transform:translateY(-6px) rotateX(4deg) rotateY(-3deg) !important; }
-      .doc-card:hover { transform:translateY(-3px) rotateX(2deg) !important; }
-      [data-testid="stChatInput"] { box-shadow:0 6px 0 rgba(167,139,250,.55), 0 18px 36px rgba(80,70,160,.20) !important; }
-      [data-testid="stChatInput"]:focus-within { transform:translateY(2px); box-shadow:0 3px 0 rgba(167,139,250,.55), 0 12px 28px rgba(80,70,160,.20) !important; }
-
-
-      /* --- Readability fixes: hero + info boxes --- */
-      .hero {
-          background:linear-gradient(120deg,#2e1065 0%,#1e3a8a 45%,#831843 80%,#064e3b 115%) !important;
-          background-size:220% 220% !important;
-      }
-      .hero h1 { color:#ffffff !important; -webkit-text-fill-color:#ffffff; background:none !important; }
-      .hero p { color:#e0e7ff !important; }
-      .hero .section-label { color:#67e8f9 !important; }
-      [data-testid="stAlert"] {
-          background:linear-gradient(140deg,#ede9fe,#dbeafe) !important;
-          border:1px solid #a78bfa !important; border-radius:16px !important;
-      }
-      [data-testid="stAlert"] p, [data-testid="stAlert"] span,
-      [data-testid="stAlert"] div { color:#26314d !important; }
-
-
-      /* Button text blends into button, no dark box behind label */
-      .stButton > button p, .stButton > button span, .stButton > button div {
-          background:transparent !important;
-          color:#ffffff !important;
-          margin:0 !important; padding:0 !important;
-          box-shadow:none !important;
-      }
-      .stButton > button:disabled p { color:#cbd5e1 !important; background:transparent !important; }
-
-
-      /* --- All text easily visible: dark on light, bright on dark --- */
-      .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-      .stApp p, .stApp li, .stApp label, .stApp span,
-      [data-testid="stMarkdownContainer"] *, [data-testid="stCaptionContainer"] * {
-          color:#1c2745 !important;
-      }
-      .hero h1 { color:#ffffff !important; -webkit-text-fill-color:#ffffff; }
-      .hero p { color:#eef2ff !important; }
-      .hero .section-label { color:#a5f3fc !important; }
-      .stButton > button, .stButton > button p, .stButton > button span { color:#ffffff !important; }
-      [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
-      [data-testid="stSidebar"] p, [data-testid="stSidebar"] li,
-      [data-testid="stSidebar"] label, [data-testid="stSidebar"] span,
-      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,
-      [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
-          color:#f1f5ff !important;
-      }
-      [data-testid="stSidebar"] .section-label { color:#a5f3fc !important; }
-      [data-testid="stSidebar"] .muted { color:#cbd5f5 !important; }
-      .brand-title { color:transparent !important; -webkit-text-fill-color:transparent; }
-      .metric-label { color:#475569 !important; font-weight:700; }
-      .metric-value { color:#111827 !important; }
-      .muted { color:#475569 !important; }
-      [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] span { color:#1c2745 !important; }
-      [data-testid="stAlert"] * { color:#1c2745 !important; }
-      div[data-testid="stFileUploader"] small, div[data-testid="stFileUploader"] span { color:#e2e8f0 !important; }
-
-
-      /* Final: alert/info box + button label outline */
-      [data-testid="stAlert"], [data-testid="stAlert"] > div,
-      [data-testid="stNotification"], [data-testid="stNotification"] > div,
-      div[data-baseweb="notification"], div[data-baseweb="notification"] > div {
-          background:linear-gradient(140deg,#ede9fe,#dbeafe) !important;
-          background-color:#e6e2ff !important;
-          border:1px solid #a78bfa !important; border-radius:16px !important;
-          color:#1c2745 !important;
-      }
-      [data-testid="stAlert"] *, [data-testid="stNotification"] *,
-      div[data-baseweb="notification"] * {
-          background:transparent !important; color:#1c2745 !important;
-      }
-      .stButton > button *, .stButton > button p, .stButton > button span, .stButton > button div {
-          border:none !important; outline:none !important; box-shadow:none !important;
-          background:transparent !important; color:#ffffff !important;
-      }
-
-
-      /* Sidebar status box: dark green, white readable text */
-      [data-testid="stSidebar"] [data-testid="stAlert"],
-      [data-testid="stSidebar"] [data-testid="stAlert"] > div,
-      [data-testid="stSidebar"] div[data-baseweb="notification"],
-      [data-testid="stSidebar"] div[data-baseweb="notification"] > div {
-          background:linear-gradient(140deg,#064e3b,#065f46) !important;
-          background-color:#064e3b !important;
-          border:1px solid #34d399 !important;
-      }
-      [data-testid="stSidebar"] [data-testid="stAlert"] *,
-      [data-testid="stSidebar"] div[data-baseweb="notification"] * {
-          background:transparent !important; color:#ffffff !important;
-      }
-
-
-      /* Document chat: light background, dark text */
-      [data-testid="stChatMessage"] {
-          background:#ffffff !important; background-color:#ffffff !important;
-          border:1.5px solid #c7d7f5 !important; color:#17203a !important;
-      }
-      [data-testid="stChatMessage"] *, [data-testid="stChatMessage"] p,
-      [data-testid="stChatMessage"] span, [data-testid="stChatMessage"] li,
-      [data-testid="stChatMessage"] div {
-          background:transparent !important; color:#17203a !important;
-      }
-      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-          background:linear-gradient(140deg,#dbeafe,#ede9fe) !important;
-      }
-      [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-          background:linear-gradient(140deg,#ffffff,#d1fae5) !important;
-      }
-      [data-testid="stExpander"], [data-testid="stExpander"] > div,
-      [data-testid="stExpander"] details, [data-testid="stExpander"] summary {
-          background:#ffffff !important; color:#17203a !important;
-          border-color:#c7d7f5 !important;
-      }
-      [data-testid="stExpander"] * { background:transparent !important; color:#26314d !important; }
-
-      footer, #MainMenu {
-          visibility: hidden;
-      }
-
-      div[data-testid="stFileUploader"] {
-          background: #121c31;
-          border: 1px dashed #3c4b6c;
-          border-radius: 14px;
-          padding: 12px;
-      }
-        /* Chat input: white typed text on dark background (final override) */     [data-testid="stChatInput"],     [data-testid="stChatInput"] > div,     [data-testid="stChatInput"] div[data-baseweb="textarea"],     [data-testid="stChatInput"] div[data-baseweb="base-input"] {         background:#121c31 !important; background-color:#121c31 !important;     }     [data-testid="stChatInput"] textarea {         background:transparent !important;         color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;         caret-color:#ffffff !important;     }     [data-testid="stChatInput"] textarea::placeholder {         color:#cbd5f5 !important; -webkit-text-fill-color:#cbd5f5 !important; opacity:1 !important;     }     [data-testid="stChatInput"] button { color:#ffffff !important; }     </style>
-    """,
+<style>
+@import url( 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap' );html,body,[class*="css"]{font-family:'DM Sans',sans-serif;}
+.stApp{background:#0b1020;color:#edf2ff;}
+[data-testid="stSidebar"]{background:#10172a;border-right:1px solid #26314b;}
+[data-testid="stSidebar"]>div{padding-top:1.4rem;}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.brand-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(135deg,#7c5cff,#24c8a5);font-size:24px;}
+.brand-title{font-family:'Manrope',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;}
+.muted{color:#9aa8c5;}
+.hero{padding:28px 30px;border:1px solid #26314b;border-radius:22px;background:linear-gradient( 120deg,rgba(124,92,255,.18),rgba(36,200,165,.08) ),#111a2e;margin-bottom:22px;}
+.hero h1{font-family:'Manrope',sans-serif;font-size:32px;margin:0 0 8px 0;color:#f6f8ff;}
+.hero p{color:#aebbd5;margin:0;font-size:15px;}
+.section-label{color:#9eadd0;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin:12px 0 10px;}
+.metric{background:#121c31;border:1px solid #283653;padding:15px 16px;border-radius:15px;}
+.metric-label{color:#9eacc8;font-size:12px;}
+.metric-value{color:#f5f7ff;font-size:22px;font-weight:800;margin-top:4px;}
+.doc-card{background:#121c31;border:1px solid #283653;padding:13px 14px;border-radius:13px;margin:8px 0;}
+.stButton>button{border-radius:11px;font-weight:600;min-height:38px;}
+.stTextInput input,.stTextArea textarea,[data-baseweb="select"]>div{background-color:#121c31 !important;border-color:#2a3856 !important;border-radius:12px !important;}
+[data-testid="stChatMessage"]{border:1px solid #263550;border-radius:16px;background:#111a2c;}
+.stAlert{border-radius:12px;}
+.stApp,.stApp p,.stApp li,.stApp span,.stApp label,[data-testid="stSidebar"],[data-testid="stSidebar"] p,[data-testid="stSidebar"] span,[data-testid="stSidebar"] label,[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] p,[data-testid="stChatMessage"],[data-testid="stChatMessage"] p,[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,.brand-title,.doc-card,.metric{color:#edf2ff !important;}
+[data-testid="stHeader"]{background:#0b1020 !important;}
+[data-testid="stBottom"],[data-testid="stBottom"]>div{background:#0b1020 !important;}
+[data-testid="stChatInput"]{background:#121c31 !important;border:1px solid #2a3856 !important;border-radius:14px !important;}
+[data-testid="stChatInput"] textarea{color:#f5f7ff !important;caret-color:#24c8a5 !important;background:transparent !important;}
+[data-testid="stChatInput"] textarea::placeholder{color:#9aa8c5 !important;}
+.stButton>button,.stButton>button p{background:#1a2742 !important;color:#edf2ff !important;border:1px solid #2a3856 !important;}
+.stButton>button:hover{background:#22345c !important;}
+.stButton>button:disabled,.stButton>button:disabled p{background:#141d33 !important;color:#7e8db0 !important;}
+.stTextInput input,.stTextArea textarea{color:#f5f7ff !important;caret-color:#24c8a5 !important;}
+[data-baseweb="select"]>div,[data-baseweb="select"] span,[data-baseweb="popover"],[data-baseweb="menu"],[data-baseweb="menu"] li{background-color:#121c31 !important;color:#edf2ff !important;}
+div[data-testid="stFileUploader"] section,div[data-testid="stFileUploader"] small,div[data-testid="stFileUploader"] span{color:#c6d2ea !important;white-space:normal !important;overflow-wrap:anywhere;}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] p{color:#edf2ff !important;}
+[data-testid="stSidebar"]{display:none !important;}
+.stApp{background:linear-gradient(135deg,#ffffff,#f5f5f7 55%,#e8e8ed) !important;color:#3b2314 !important;animation:beigeShift 12s ease-in-out infinite alternate;}
+@keyframes beigeShift{from{background-position:0% 50%;}
+to{background-position:100% 50%;}
+}
+.stApp h1,.stApp h2,.stApp h3{color:#3b2314 !important;background:linear-gradient(90deg,transparent,rgba(210,164,105,.55),transparent);background-size:200% 45%;background-repeat:no-repeat;background-position:0 88%;
+animation:textSweep 3.5s ease-in-out infinite,fadeUp .8s ease both;}
+@keyframes textSweep{0%{background-position:120% 88%;}
+100%{background-position:-120% 88%;}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}
+to{opacity:1;transform:none;}
+}
+.stApp h1::after{content:' ✋';display:inline-block;transform-origin:70% 70%;animation:handWave 1.8s ease-in-out infinite;}
+@keyframes handWave{0%,100%{transform:rotate(0deg);}
+20%{transform:rotate(18deg);}
+40%{transform:rotate(-10deg);}
+60%{transform:rotate(14deg);}
+80%{transform:rotate(-6deg);}
+}
+.stButton>button{background:linear-gradient(135deg,#0071e3,#0066cc) !important;color:#f7ecd9 !important;border:1px solid #8a5a2b !important;border-radius:999px !important;
+transition:transform .25s ease,box-shadow .25s ease !important;}
+.stButton>button:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 10px 24px rgba(59,35,20,.35) !important;}
+[data-testid="stFileUploaderDropzone"]{background:#fff8ec !important;border:2px dashed #8a5a2b !important;border-radius:18px !important;}
+[data-testid="stVerticalBlockBorderWrapper"]{background:rgba(255,248,236,.72) !important;border:1px solid #d8bd93 !important;border-radius:20px !important;animation:fadeUp .9s ease both;}
+@media (prefers-reduced-motion:reduce){.stApp,.stApp h1,.stApp h1::after{animation:none !important;}
+}
+[data-testid="stSidebarCollapseButton"],[data-testid="stSidebarCollapsedControl"],[data-testid="stSidebarResizeHandle"]{display:none !important;}
+[data-testid="stSidebar"]{transform:none !important;transition:none !important;}
+[data-testid="stSidebar"] *{overflow-wrap:anywhere;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}
+to{opacity:1;transform:none}
+}
+@keyframes gradientShift{0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}
+50%{transform:translateY(-4px)}
+}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(36,200,165,.55)}
+70%{box-shadow:0 0 0 8px rgba(36,200,165,0)}
+100%{box-shadow:0 0 0 0 rgba(36,200,165,0)}
+}
+.hero,.metric,.doc-card,[data-testid="stChatMessage"]{animation:fadeUp .55s ease both;}
+.metric{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;}
+.metric:hover{transform:translateY(-4px);border-color:#24c8a5;box-shadow:0 12px 28px rgba(0,0,0,.35);}
+.doc-card{transition:border-color .25s ease,transform .25s ease;}
+.doc-card:hover{border-color:#7c5cff;transform:translateY(-2px);}
+.hero{background:linear-gradient(120deg,rgba(124,92,255,.28),rgba(36,200,165,.16),rgba(124,92,255,.10),#111a2e);background-size:220% 220%;animation:fadeUp .55s ease both,gradientShift 9s ease infinite;
+box-shadow:0 18px 40px rgba(0,0,0,.30);}
+.brand-icon{animation:floaty 3.2s ease-in-out infinite;box-shadow:0 10px 24px rgba(124,92,255,.35);}
+.stButton>button{transition:transform .18s ease,background .18s ease,box-shadow .18s ease !important;}
+.stButton>button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.30);}
+.stButton>button:active{transform:translateY(0) scale(.98);}
+div[data-testid="stFileUploader"]{transition:border-color .25s ease,background .25s ease;}
+div[data-testid="stFileUploader"]:hover{border-color:#24c8a5;background:#14213c;}
+[data-testid="stChatInput"]{transition:border-color .25s ease,box-shadow .25s ease;}
+[data-testid="stChatInput"]:focus-within{border-color:#24c8a5 !important;box-shadow:0 0 0 3px rgba(36,200,165,.18);}
+[data-testid="stSidebar"]{box-shadow:8px 0 28px rgba(0,0,0,.22);}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:#2a3856;border-radius:99px;}
+::-webkit-scrollbar-thumb:hover{background:#3c4b6c;}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}
+}
+@keyframes aurora{0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 24px rgba(124,92,255,.35)}
+50%{box-shadow:0 0 44px rgba(36,200,165,.45)}
+}
+.stApp{background:radial-gradient(900px 500px at 8% -10%,rgba(124,92,255,.35),transparent 60%),radial-gradient(800px 480px at 95% 0%,rgba(255,92,168,.22),transparent 60%),radial-gradient(900px 600px at 50% 115%,rgba(36,200,165,.20),transparent 60%),linear-gradient(160deg,#070a18 0%,#0b1026 45%,#0a1428 100%) !important;background-size:180% 180%;animation:aurora 16s ease infinite;}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#141033 0%,#0d1b33 55%,#06231f 130%) !important;border-right:1px solid rgba(124,92,255,.45) !important;}
+.brand-title{background:linear-gradient(90deg,#a78bfa,#22d3ee,#34d399,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent !important;}
+.hero{border:1px solid rgba(167,139,250,.55) !important;background:linear-gradient(120deg,rgba(124,92,255,.38),rgba(34,211,238,.18),rgba(244,114,182,.22),rgba(52,211,153,.16)) !important;
+background-size:240% 240% !important;animation:fadeUp .55s ease both,aurora 8s ease infinite,glowPulse 5s ease-in-out infinite !important;backdrop-filter:blur(10px);}
+.hero h1{background:linear-gradient(90deg,#ffffff,#a5f3fc,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent !important;text-shadow:none;letter-spacing:-.5px;}
+div[data-testid="column"]:nth-of-type(1) .metric{border-top:4px solid #a78bfa !important;background:linear-gradient(160deg,rgba(124,92,255,.28),#121c31 65%) !important;}
+div[data-testid="column"]:nth-of-type(2) .metric{border-top:4px solid #34d399 !important;background:linear-gradient(160deg,rgba(52,211,153,.26),#121c31 65%) !important;}
+div[data-testid="column"]:nth-of-type(3) .metric{border-top:4px solid #f472b6 !important;background:linear-gradient(160deg,rgba(244,114,182,.26),#121c31 65%) !important;}
+.metric-value{text-shadow:0 2px 18px rgba(255,255,255,.18);}
+.doc-card{background:linear-gradient(150deg,rgba(34,211,238,.16),rgba(124,92,255,.14),#121c31 70%) !important;border-color:rgba(34,211,238,.45) !important;}
+.section-label{color:#67e8f9 !important;}
+.muted{color:#b8c4de !important;}
+.stButton>button{background:linear-gradient(120deg,#7c5cff,#2563eb) !important;border:none !important;color:#fff !important;}
+.stButton>button:hover{background:linear-gradient(120deg,#9333ea,#0891b2) !important;}
+.stButton>button:disabled{background:#1e293b !important;color:#94a3b8 !important;}
+div[data-testid="stFileUploader"]{background:linear-gradient(150deg,rgba(52,211,153,.14),rgba(34,211,238,.10),#101a30) !important;border:1.5px dashed #34d399 !important;}
+[data-testid="stChatMessage"]{backdrop-filter:blur(8px);}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]){background:linear-gradient(140deg,rgba(37,99,235,.34),rgba(124,92,255,.22)) !important;border-color:rgba(96,165,250,.6) !important;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]){background:linear-gradient(140deg,rgba(52,211,153,.24),rgba(244,114,182,.14)) !important;border-color:rgba(52,211,153,.55) !important;}
+[data-testid="stChatInput"]{background:linear-gradient(120deg,#151038,#0b2233) !important;border:1px solid rgba(167,139,250,.65) !important;box-shadow:0 10px 34px rgba(0,0,0,.45),0 0 22px rgba(124,92,255,.22) !important;
+}
+[data-baseweb="select"]>div{border-color:rgba(244,114,182,.5) !important;}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7c5cff,#0891b2,#34d399) !important;}
+.metric-purple{border-top:4px solid #a78bfa !important;background:linear-gradient(160deg,rgba(124,92,255,.38),#121c31 65%) !important;}
+.metric-green{border-top:4px solid #34d399 !important;background:linear-gradient(160deg,rgba(52,211,153,.36),#121c31 65%) !important;}
+.metric-pink{border-top:4px solid #f472b6 !important;background:linear-gradient(160deg,rgba(244,114,182,.36),#121c31 65%) !important;}
+.stApp{background:radial-gradient(800px 420px at 90% -10%,rgba(244,114,182,.28),transparent 60%),radial-gradient(760px 420px at 0% 0%,rgba(124,92,255,.24),transparent 60%),radial-gradient(820px 520px at 50% 115%,rgba(52,211,153,.22),transparent 60%),linear-gradient(160deg,#fdfbf7 0%,#f3f0ff 48%,#e8fbf4 100%) !important;color:#17203a !important;}
+.stApp p,.stApp li,.stApp span,.stApp label,[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] p,[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p{color:#26314d !important;}
+[data-testid="stHeader"]{background:rgba(253,251,247,.85) !important;backdrop-filter:blur(8px);}
+[data-testid="stBottom"],[data-testid="stBottom"]>div{background:rgba(253,251,247,.92) !important;}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#17113a 0%,#0d1b33 58%,#06302a 130%) !important;}
+[data-testid="stSidebar"] p,[data-testid="stSidebar"] span,[data-testid="stSidebar"] label,[data-testid="stSidebar"] li{color:#edf2ff !important;}
+.hero{color:#fff !important;}
+.hero p{color:#dbe7ff !important;}
+.hero .section-label{color:#67e8f9 !important;}
+.metric{color:#17203a !important;box-shadow:0 14px 32px rgba(80,70,160,.14);}
+.metric-label{color:#5b6b8c !important;}
+.metric-value{color:#17203a !important;text-shadow:none;}
+.metric-purple{background:linear-gradient(160deg,#ede9fe,#ffffff 72%) !important;}
+.metric-green{background:linear-gradient(160deg,#d1fae5,#ffffff 72%) !important;}
+.metric-pink{background:linear-gradient(160deg,#fce7f3,#ffffff 72%) !important;}
+.doc-card{background:linear-gradient(150deg,#ffffff,#eef6ff) !important;color:#17203a !important;border-color:#c7d7f5 !important;box-shadow:0 10px 26px rgba(80,70,160,.10);}
+.doc-card .muted,.muted{color:#64748f !important;}
+[data-testid="stSidebar"] .doc-card{background:linear-gradient(150deg,rgba(34,211,238,.20),rgba(124,92,255,.18),#141d33) !important;color:#edf2ff !important;}
+[data-testid="stSidebar"] .muted{color:#b8c4de !important;}
+.section-label{color:#7c5cff !important;}
+[data-testid="stChatMessage"]{color:#17203a !important;box-shadow:0 10px 26px rgba(80,70,160,.10);}
+[data-testid="stChatMessage"] p{color:#26314d !important;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]){background:linear-gradient(140deg,#dbeafe,#ede9fe) !important;border-color:#93c5fd !important;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]){background:linear-gradient(140deg,#ffffff,#d1fae5) !important;border-color:#6ee7b7 !important;}
+[data-testid="stChatInput"]{background:#ffffff !important;border:1.5px solid #c4b5fd !important;box-shadow:0 14px 34px rgba(80,70,160,.16) !important;}
+[data-testid="stChatInput"] textarea{color:#17203a !important;caret-color:#7c5cff !important;}
+[data-testid="stChatInput"] textarea::placeholder{color:#8a97b5 !important;}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] p{color:#26314d !important;}
+.stAlert{color:#17203a !important;}
+@keyframes bubbleRise{0%{transform:translateY(0) scale(.6);opacity:0}
+25%{opacity:.9}
+100%{transform:translateY(-46px) scale(1.15);opacity:0}
+}
+@keyframes bubbleFloat{0%,100%{transform:translateY(0)}
+50%{transform:translateY(-6px)}
+}
+@keyframes jelly{0%{transform:scale(1,1)}
+30%{transform:scale(1.06,.92)}
+50%{transform:scale(.96,1.05)}
+70%{transform:scale(1.02,.98)}
+100%{transform:scale(1,1)}
+}
+.stButton>button{position:relative !important;overflow:hidden !important;border-radius:999px !important;
+box-shadow:0 10px 24px rgba(124,92,255,.35),inset 0 2px 6px rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.18) !important;animation:bubbleFloat 3.4s ease-in-out infinite;}
+.stButton>button::before,.stButton>button::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.18) 55%,transparent 72%);
+pointer-events:none;opacity:0;}
+.stButton>button::before{width:22px;height:22px;left:16%;bottom:4px;}
+.stButton>button::after{width:14px;height:14px;right:18%;bottom:2px;}
+.stButton>button:hover{animation:jelly .55s ease both;}
+.stButton>button:hover::before{animation:bubbleRise 1.1s ease-out infinite;}
+.stButton>button:hover::after{animation:bubbleRise 1.1s ease-out .35s infinite;}
+.stButton>button:active{transform:scale(.94) !important;}
+[data-testid="stChatMessage"]{border-radius:22px !important;position:relative;}
+[data-testid="stChatMessage"]:hover{transform:translateY(-2px);transition:transform .25s ease;}
+.stApp::before,.stApp::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(167,139,250,.22) 55%,transparent 72%);}
+.stApp::before{width:130px;height:130px;right:5%;top:12%;animation:bubbleFloat 6s ease-in-out infinite;opacity:.55;}
+.stApp::after{width:84px;height:84px;left:26%;bottom:9%;animation:bubbleFloat 7.5s ease-in-out infinite reverse;opacity:.45;}
+div[data-testid="stFileUploader"]{border-radius:22px !important;}
+[data-testid="stChatInput"]{border-radius:999px !important;}
+.stButton>button{transform-style:preserve-3d;box-shadow:0 7px 0 #4c1d95,0 14px 28px rgba(76,29,149,.38),inset 0 3px 7px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.22) !important;
+transition:transform .12s ease,box-shadow .12s ease !important;}
+.stButton>button:hover{transform:translateY(-3px) scale(1.03) !important;box-shadow:0 10px 0 #4c1d95,0 20px 36px rgba(76,29,149,.42),inset 0 3px 7px rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.22) !important;}
+.stButton>button:active{transform:translateY(6px) scale(.97) !important;box-shadow:0 1px 0 #4c1d95,0 6px 14px rgba(76,29,149,.35),inset 0 4px 12px rgba(0,0,0,.28) !important;}
+.metric,.doc-card{transform-style:preserve-3d;}
+.metric:hover{transform:translateY(-6px) rotateX(4deg) rotateY(-3deg) !important;}
+.doc-card:hover{transform:translateY(-3px) rotateX(2deg) !important;}
+[data-testid="stChatInput"]{box-shadow:0 6px 0 rgba(167,139,250,.55),0 18px 36px rgba(80,70,160,.20) !important;}
+[data-testid="stChatInput"]:focus-within{transform:translateY(2px);box-shadow:0 3px 0 rgba(167,139,250,.55),0 12px 28px rgba(80,70,160,.20) !important;}
+.hero{background:linear-gradient(120deg,#2e1065 0%,#1e3a8a 45%,#831843 80%,#064e3b 115%) !important;background-size:220% 220% !important;}
+.hero h1{color:#ffffff !important;-webkit-text-fill-color:#ffffff;background:none !important;}
+.hero p{color:#e0e7ff !important;}
+.hero .section-label{color:#67e8f9 !important;}
+[data-testid="stAlert"]{background:linear-gradient(140deg,#ede9fe,#dbeafe) !important;border:1px solid #a78bfa !important;border-radius:16px !important;}
+[data-testid="stAlert"] p,[data-testid="stAlert"] span,[data-testid="stAlert"] div{color:#26314d !important;}
+.stButton>button p,.stButton>button span,.stButton>button div{background:transparent !important;color:#ffffff !important;margin:0 !important;padding:0 !important;box-shadow:none !important;}
+.stButton>button:disabled p{color:#cbd5e1 !important;background:transparent !important;}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp p,.stApp li,.stApp label,.stApp span,[data-testid="stMarkdownContainer"] *,[data-testid="stCaptionContainer"] *{color:#1c2745 !important;}
+.hero h1{color:#ffffff !important;-webkit-text-fill-color:#ffffff;}
+.hero p{color:#eef2ff !important;}
+.hero .section-label{color:#a5f3fc !important;}
+.stButton>button,.stButton>button p,.stButton>button span{color:#ffffff !important;}
+[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3,[data-testid="stSidebar"] p,[data-testid="stSidebar"] li,[data-testid="stSidebar"] label,[data-testid="stSidebar"] span,[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] *,[data-testid="stSidebar"] [data-testid="stCaptionContainer"] *{color:#f1f5ff !important;}
+[data-testid="stSidebar"] .section-label{color:#a5f3fc !important;}
+[data-testid="stSidebar"] .muted{color:#cbd5f5 !important;}
+.brand-title{color:transparent !important;-webkit-text-fill-color:transparent;}
+.metric-label{color:#475569 !important;font-weight:700;}
+.metric-value{color:#111827 !important;}
+.muted{color:#475569 !important;}
+[data-testid="stChatMessage"] p,[data-testid="stChatMessage"] span{color:#1c2745 !important;}
+[data-testid="stAlert"] *{color:#1c2745 !important;}
+div[data-testid="stFileUploader"] small,div[data-testid="stFileUploader"] span{color:#e2e8f0 !important;}
+[data-testid="stAlert"],[data-testid="stAlert"]>div,[data-testid="stNotification"],[data-testid="stNotification"]>div,div[data-baseweb="notification"],div[data-baseweb="notification"]>div{background:linear-gradient(140deg,#ede9fe,#dbeafe) !important;background-color:#e6e2ff !important;border:1px solid #a78bfa !important;border-radius:16px !important;color:#1c2745 !important;}
+[data-testid="stAlert"] *,[data-testid="stNotification"] *,div[data-baseweb="notification"] *{background:transparent !important;color:#1c2745 !important;}
+.stButton>button *,.stButton>button p,.stButton>button span,.stButton>button div{border:none !important;outline:none !important;box-shadow:none !important;background:transparent !important;color:#ffffff !important;}
+[data-testid="stSidebar"] [data-testid="stAlert"],[data-testid="stSidebar"] [data-testid="stAlert"]>div,[data-testid="stSidebar"] div[data-baseweb="notification"],[data-testid="stSidebar"] div[data-baseweb="notification"]>div{background:linear-gradient(140deg,#064e3b,#065f46) !important;background-color:#064e3b !important;border:1px solid #34d399 !important;}
+[data-testid="stSidebar"] [data-testid="stAlert"] *,[data-testid="stSidebar"] div[data-baseweb="notification"] *{background:transparent !important;color:#ffffff !important;}
+[data-testid="stChatMessage"]{background:#ffffff !important;background-color:#ffffff !important;border:1.5px solid #c7d7f5 !important;color:#17203a !important;}
+[data-testid="stChatMessage"] *,[data-testid="stChatMessage"] p,[data-testid="stChatMessage"] span,[data-testid="stChatMessage"] li,[data-testid="stChatMessage"] div{background:transparent !important;
+color:#17203a !important;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]){background:linear-gradient(140deg,#dbeafe,#ede9fe) !important;}
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]){background:linear-gradient(140deg,#ffffff,#d1fae5) !important;}
+[data-testid="stExpander"],[data-testid="stExpander"]>div,[data-testid="stExpander"] details,[data-testid="stExpander"] summary{background:#ffffff !important;color:#17203a !important;border-color:#c7d7f5 !important;}
+[data-testid="stExpander"] *{background:transparent !important;color:#26314d !important;}
+footer,#MainMenu{visibility:hidden;}
+div[data-testid="stFileUploader"]{background:#121c31;border:1px dashed #3c4b6c;border-radius:14px;padding:12px;}
+[data-testid="stChatInput"],[data-testid="stChatInput"]>div,[data-testid="stChatInput"] div[data-baseweb="textarea"],[data-testid="stChatInput"] div[data-baseweb="base-input"]{background:#121c31 !important;
+background-color:#121c31 !important;}
+[data-testid="stChatInput"] textarea{background:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#ffffff !important;}
+[data-testid="stChatInput"] textarea::placeholder{color:#cbd5f5 !important;-webkit-text-fill-color:#cbd5f5 !important;opacity:1 !important;}
+[data-testid="stChatInput"] button{color:#ffffff !important;}
+</style>
+""",
     unsafe_allow_html=True,
 )
-
-# ----------------------------- API helpers --------------------------------
-
 
 def api_request(method: str, path: str, **kwargs: Any) -> Any:
     """Send an API request and return its JSON response."""
     kwargs.setdefault("timeout", REQUEST_TIMEOUT)
 
-    response = requests.request(
-        method,
-        f"{_URL}{path}",
-        **kwargs,
-    )
+    response = requests.request(method, f'{_URL}{path}', **kwargs)
     response.raise_for_status()
 
     if not response.content:
         return {}
 
     return response.json()
-
 
 def fetch_documents() -> list[dict]:
     """Load document metadata from the backend."""
@@ -629,19 +302,11 @@ def fetch_documents() -> list[dict]:
 
     return []
 
-
 def display_name(doc: dict) -> str:
-    return str(
-        doc.get("filename")
-        or doc.get("name")
-        or doc.get("document_id")
-        or "Untitled document"
-    )
-
+    return str(doc.get('filename') or doc.get('name') or doc.get('document_id') or 'Untitled document')
 
 def document_id(doc: dict) -> str:
     return str(doc.get("document_id") or doc.get("id") or "")
-
 
 def ensure_state() -> None:
     st.session_state.setdefault("chat_by_document", {})
@@ -649,7 +314,6 @@ def ensure_state() -> None:
     st.session_state.setdefault("selected_for_deletion", set())
     st.session_state.setdefault("api_status", "checking")
     st.session_state.setdefault("delete_confirmation", False)
-
 
 def toggle_delete_selection(doc_id: str) -> None:
     """Select or deselect a document using its circular control."""
@@ -663,13 +327,11 @@ def toggle_delete_selection(doc_id: str) -> None:
     st.session_state["selected_for_deletion"] = selected
     st.session_state["delete_confirmation"] = False
 
-
 def clear_current_history() -> None:
     selected_id = st.session_state.get("selected_document_id", "")
 
     if selected_id:
         st.session_state["chat_by_document"][selected_id] = []
-
 
 def delete_selected_documents() -> None:
     """Delete selected documents through the backend API."""
@@ -690,9 +352,7 @@ def delete_selected_documents() -> None:
             failures.append(f"{doc_id[:8]}: {exc}")
 
     # Clear selection only for successfully deleted documents.
-    st.session_state["selected_for_deletion"] = (
-        selected_ids - set(deleted_ids)
-    )
+    st.session_state['selected_for_deletion'] = selected_ids - set(deleted_ids)
 
     # Remove chat history for successfully deleted documents.
     for doc_id in deleted_ids:
@@ -712,10 +372,7 @@ def delete_selected_documents() -> None:
     if deleted_ids:
         st.rerun()
 
-
 ensure_state()
-
-# ----------------------------- Sidebar ------------------------------------
 
 st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#ffffff,#f5f5f7 55%,#e8e8ed)!important;color:#1d1d1f!important}.stApp span,.stApp label{color:#1d1d1f!important}.stButton>button{background:linear-gradient(135deg,#0071e3,#0066cc)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#1d1d1f!important}</style>', unsafe_allow_html=True)
 if "dark_mode" not in st.session_state:
@@ -741,24 +398,17 @@ if not st.session_state.dark_mode:
 with st.container(border=True):
     st.markdown(
         """
-        <div class="brand">
-          <div class="brand-icon">📚</div>
-          <div>
-            <div class="brand-title">DocuBot</div>
-            <div class="muted" style="font-size:12px">
-              DOCUMENT INTELLIGENCE</p><p><a href="https://github.com/RishabhRaj7061" target="_blank" style="color:#ffffff !important;text-decoration:none;font-weight:600;"><img src="https://github.com/RishabhRaj7061.png?size=64" width="28" height="28" style="border-radius:50%;vertical-align:middle;margin-right:6px;">Created by RishabhRaj7061 <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="20" height="20" style="vertical-align:middle;background:#ffffff;border-radius:50%;margin-left:4px;"></a>
-            </div>
-          </div>
-        </div>
-        """,
+<div class="brand"><div class="brand-icon">📚</div><div><div class="brand-title">DocuBot</div><div class="muted" style="font-size:12px"> DOCUMENT INTELLIGENCE</p><p>
+<a href="https://github.com/RishabhRaj7061" target="_blank" style="color:#ffffff !important;text-decoration:none;font-weight:600;
+"><img src="https://github.com/RishabhRaj7061.png?size=64" width="28" height="28" style="border-radius:50%;vertical-align:middle;margin-right:6px;
+">Created by RishabhRaj7061 <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="20" height="20" style="vertical-align:middle;background:#ffffff;border-radius:50%;margin-left:4px;
+"></a></div></div></div>
+""",
         unsafe_allow_html=True,
     )
 
     st.markdown("---")
-    st.markdown(
-        '<div class="section-label">Workspace</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="section-label">Workspace</div>', unsafe_allow_html=True)
 
     # Backend status
     try:
@@ -774,10 +424,7 @@ with st.container(border=True):
         st.rerun()
 
     # Upload documents
-    st.markdown(
-        '<div class="section-label">Add a document</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="section-label">Add a document</div>', unsafe_allow_html=True)
 
     uploaded_files = st.file_uploader(
         "Choose PDF or Word files",
@@ -835,12 +482,8 @@ with st.container(border=True):
         st.warning(f"Could not load documents: {exc}")
 
     # Discard selected IDs that no longer exist in the library.
-    available_ids = {
-        document_id(doc) for doc in documents if document_id(doc)
-    }
-    st.session_state["selected_for_deletion"] = (
-        set(st.session_state["selected_for_deletion"]) & available_ids
-    )
+    available_ids = {document_id(doc) for doc in documents if document_id(doc)}
+    st.session_state['selected_for_deletion'] = set(st.session_state['selected_for_deletion']) & available_ids
 
     if st.button("🧹 Clear data", key="clear_data", use_container_width=True):
         api_request("DELETE", "/documents", timeout=120)
@@ -849,10 +492,7 @@ with st.container(border=True):
         st.rerun()
     if st.button("↻ Refresh documents", use_container_width=True):
         st.rerun()
-    st.markdown(
-        '<div class="section-label">Library</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div class="section-label">Library</div>', unsafe_allow_html=True)
     st.caption(f"{len(documents)} documents")
 
     if documents:
@@ -866,44 +506,21 @@ with st.container(border=True):
             filename = display_name(doc)
             circle_col, name_col = st.columns([1, 5])
 
-
             with name_col:
                 # Escape filename before inserting it into HTML.
                 safe_filename = html.escape(filename)
-                st.markdown(
-                    f"<div style='padding-top:9px; "
-                    f"overflow-wrap:anywhere;'>{safe_filename}</div>",
-                    unsafe_allow_html=True,
-                )
-
+                st.markdown(f"<div style='padding-top:9px; overflow-wrap:anywhere;'>{safe_filename}</div>", unsafe_allow_html=True)
 
         # Chat document selector
-        options = {
-            f"{display_name(doc)} · {document_id(doc)[:8]}": document_id(doc)
-            for doc in documents
-            if document_id(doc)
-        }
+        options = {f'{display_name(doc)} · {document_id(doc)[:8]}': document_id(doc) for doc in documents if document_id(doc)}
 
         if options:
             labels = list(options.keys())
             current_id = st.session_state.get("selected_document_id", "")
 
-            current_index = next(
-                (
-                    index
-                    for index, label in enumerate(labels)
-                    if options[label] == current_id
-                ),
-                0,
-            )
+            current_index = next((index for index, label in enumerate(labels) if options[label] == current_id), 0)
 
-            chosen_label = st.selectbox(
-                "Choose a document to chat with",
-                labels,
-                index=current_index,
-                key="document_selector",
-                label_visibility="visible",
-            )
+            chosen_label = st.selectbox('Choose a document to chat with', labels, index=current_index, key='document_selector', label_visibility='visible')
 
             chosen_id = options[chosen_label]
 
@@ -911,14 +528,7 @@ with st.container(border=True):
                 st.session_state["selected_document_id"] = chosen_id
                 st.rerun()
 
-            current_doc = next(
-                (
-                    doc
-                    for doc in documents
-                    if document_id(doc) == chosen_id
-                ),
-                {},
-            )
+            current_doc = next((doc for doc in documents if document_id(doc) == chosen_id), {})
 
             safe_active_name = html.escape(display_name(current_doc))
             page_count = current_doc.get("page_count", "—")
@@ -926,18 +536,10 @@ with st.container(border=True):
 
             st.markdown(
                 f"""
-                <div class="doc-card">
-                  <div style="font-weight:700; overflow-wrap:anywhere">
-                    📄 {safe_active_name}
-                  </div>
-                  <div class="muted" style="font-size:12px; margin-top:5px">
-                    {page_count} pages · {chunk_count} chunks
-                  </div>
-                </div>
-                """,
+<div class="doc-card"><div style="font-weight:700; overflow-wrap:anywhere"> 📄 {safe_active_name} </div><div class="muted" style="font-size:12px; margin-top:5px"> {page_count} pages · {chunk_count} chunks </div></div>
+""",
                 unsafe_allow_html=True,
             )
-
 
     else:
         st.info("No documents yet.")
@@ -947,21 +549,11 @@ with st.container(border=True):
     pass
     pass
 
-# ----------------------------- Main content -------------------------------
-
 st.markdown(
     """
-    <div class="hero">
-      <div class="section-label" style="margin-top:0">
-        AI DOCUMENT ASSISTANT
-      </div>
-      <h1>Ask your documents. Get grounded answers.</h1>
-      <p>
-        Upload a report, resume, or PDF and explore its contents
-        with AI-powered search and source context.
-      </p>
-    </div>
-    """,
+<div class="hero"><div class="section-label" style="margin-top:0"> AI DOCUMENT ASSISTANT </div><h1>Ask your documents. Get grounded answers.</h1>
+<p> Upload a report, resume, or PDF and explore its contents with AI-powered search and source context. </p></div>
+""",
     unsafe_allow_html=True,
 )
 
@@ -970,81 +562,48 @@ col1, col2, col3 = st.columns(3)
 with col1:
     st.markdown(
         f"""
-        <div class="metric metric-purple">
-          <div class="metric-label">DOCUMENTS IN LIBRARY</div>
-          <div class="metric-value">{len(documents)}</div>
-        </div>
-        """,
+<div class="metric metric-purple"><div class="metric-label">DOCUMENTS IN LIBRARY</div><div class="metric-value">{len(documents)}</div></div>
+""",
         unsafe_allow_html=True,
     )
 
 with col2:
     st.markdown('<style>body .stApp h3{animation:none!important;background:#eef2ff!important;color:#17203a!important;border-radius:12px;padding:8px 12px}.stButton>button{animation:none!important}[data-testid=stBottom],[data-testid=stBottom]>div{background:#0b1020!important}[data-testid=stChatInput]{background:#121c31!important;border:1px solid #2a3856!important}[data-testid=stChatInput] textarea{color:#f5f7ff!important}[data-testid=stChatMessage]{animation:none!important}html body .stApp h3{background:#121c31!important;color:#f5f7ff!important}</style>',unsafe_allow_html=True)
-    status_text = (        "Connected"
-        if st.session_state.get("api_status") == "online"
-        else "Offline"
-    )
+    status_text = 'Connected' if st.session_state.get('api_status') == 'online' else 'Offline'
     st.markdown(        f"""
-        <div class="metric metric-green">
-          <div class="metric-label">BACKEND STATUS</div>
-          <div class="metric-value">{status_text}</div>
-        </div>
-        """,
+<div class="metric metric-green"><div class="metric-label">BACKEND STATUS</div><div class="metric-value">{status_text}</div></div>
+""",
         unsafe_allow_html=True,
     )
 
 with col3:
     active_id = st.session_state.get("selected_document_id", "")
-    active_doc = next(
-        (doc for doc in documents if document_id(doc) == active_id), {}
-    )
-    active_text = (
-        html.escape(display_name(active_doc))
-        if active_id else "None selected"
-    )
+    active_doc = next((doc for doc in documents if document_id(doc) == active_id), {})
+    active_text = html.escape(display_name(active_doc)) if active_id else 'None selected'
 
     st.markdown(
         f"""
-        <div class="metric metric-pink">
-          <div class="metric-label">ACTIVE DOCUMENT</div>
-          <div class="metric-value" style="font-size:17px">
-            {active_text}
-          </div>
-        </div>
-        """,
+<div class="metric metric-pink"><div class="metric-label">ACTIVE DOCUMENT</div><div class="metric-value" style="font-size:17px"> {active_text} </div></div>
+""",
         unsafe_allow_html=True,
     )
-
-# ----------------------------- Document chat ------------------------------
 
 st.markdown('<div style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;background:#0f172a !important;font-size:1.5rem;font-weight:700;padding:0.6rem 1rem;border-radius:0.75rem;margin:0.5rem 0;">💬 Document chat</div>', unsafe_allow_html=True)
 
 selected_id = st.session_state.get("selected_document_id", "")
 
 if not selected_id:
-    st.info(
-        "Choose a document from the options above or upload one "
-        "to start asking questions."
-    )
+    st.info('Choose a document from the options above or upload one to start asking questions.')
     st.stop()
 
-history = st.session_state["chat_by_document"].setdefault(
-    selected_id, []
-)
+history = st.session_state['chat_by_document'].setdefault(selected_id, [])
 
 if not history:
     st.markdown(
         """
-        <div class="doc-card">
-          <div style="font-weight:700; font-size:16px">
-            Start with a question
-          </div>
-          <div class="muted" style="margin-top:6px">
-            Try: “Summarize this document”, “What skills are listed?”,
-            or “What are the key points?”
-          </div>
-        </div>
-        """,
+<div class="doc-card"><div style="font-weight:700;
+font-size:16px"> Start with a question </div><div class="muted" style="margin-top:6px"> Try: “Summarize this document”, “What skills are listed?”, or “What are the key points?” </div></div>
+""",
         unsafe_allow_html=True,
     )
 
@@ -1058,10 +617,7 @@ for message in history:
         if sources:
             with st.expander("View retrieved sources"):
                 for source in sources:
-                    page = source.get(
-                        "page",
-                        source.get("page_number", "Unknown"),
-                    )
+                    page = source.get('page', source.get('page_number', 'Unknown'))
                     filename = source.get("filename") or "Document"
 
                     st.markdown(f"**{filename} · Page {page}**")
@@ -1084,7 +640,6 @@ with st.form("ask_question_form", clear_on_submit=True):
         _sent = st.form_submit_button("Send")
 question = _quick or (_typed.strip() if _sent and _typed.strip() else None)
 
-
 if question:
     history.append({"role": "user", "content": question})
 
@@ -1096,21 +651,9 @@ if question:
             "Searching your document and preparing an answer…"
         ):
             try:
-                result = api_request(
-                    "POST",
-                    "/ask",
-                    json={
-                        "question": question,
-                        "document_id": selected_id,
-                        "top_k": 5,
-                    },
-                    timeout=REQUEST_TIMEOUT,
-                )
+                result = api_request('POST', '/ask', json={'question': question, 'document_id': selected_id, 'top_k': 5}, timeout=REQUEST_TIMEOUT)
 
-                answer = result.get(
-                    "answer",
-                    "I couldn't generate an answer.",
-                )
+                answer = result.get('answer', "I couldn't generate an answer.")
                 sources = result.get("sources", [])
 
                 st.markdown(answer)
@@ -1121,26 +664,15 @@ if question:
                         expanded=False,
                     ):
                         for source in sources:
-                            page = source.get(
-                                "page",
-                                source.get("page_number", "Unknown"),
-                            )
+                            page = source.get('page', source.get('page_number', 'Unknown'))
                             filename = source.get("filename") or "Document"
 
-                            st.markdown(
-                                f"**{filename} · Page {page}**"
-                            )
+                            st.markdown(f'**{filename} · Page {page}**')
 
                             if source.get("text"):
                                 st.write(source["text"])
 
-                history.append(
-                    {
-                        "role": "assistant",
-                        "content": answer,
-                        "sources": sources,
-                    }
-                )
+                history.append({'role': 'assistant', 'content': answer, 'sources': sources})
 
             except requests.HTTPError as exc:
                 details = ""
@@ -1156,22 +688,12 @@ if question:
                     )
 
                 st.error(error_message)
-                history.append(
-                    {
-                        "role": "assistant",
-                        "content": error_message,
-                    }
-                )
+                history.append({'role': 'assistant', 'content': error_message})
 
             except Exception as exc:
                 error_message = f"Could not reach the backend: {exc}"
                 st.error(error_message)
 
-                history.append(
-                    {
-                        "role": "assistant",
-                        "content": error_message,
-                    }
-                )
+                history.append({'role': 'assistant', 'content': error_message})
 
     st.rerun()

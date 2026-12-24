@@ -1,4 +1,3 @@
-
 import json
 import uuid
 from pathlib import Path
@@ -14,7 +13,6 @@ METADATA_FILE = BASE_DIR / "data" / "documents.json"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 INDEX_DIR.mkdir(parents=True, exist_ok=True)
 
-
 def load_documents() -> list[dict]:
     if not METADATA_FILE.exists():
         return []
@@ -24,13 +22,8 @@ def load_documents() -> list[dict]:
     except (json.JSONDecodeError, OSError):
         return []
 
-
 def save_documents(documents: list[dict]) -> None:
-    METADATA_FILE.write_text(
-        json.dumps(documents, indent=2),
-        encoding="utf-8",
-    )
-
+    METADATA_FILE.write_text(json.dumps(documents, indent=2), encoding='utf-8')
 
 def process_pdf_file(filename: str, content: bytes) -> dict:
     """Save a PDF, extract text, create embeddings, and record metadata."""
@@ -71,11 +64,7 @@ def process_pdf_file(filename: str, content: bytes) -> dict:
         documents.append(document)
         save_documents(documents)
 
-        return {
-            **document,
-            "pages_with_text": len(pages),
-            "vectors_created": vector_info["vectors_created"],
-        }
+        return {**document, 'pages_with_text': len(pages), 'vectors_created': vector_info['vectors_created']}
 
     except Exception:
         # Remove files created for this failed upload.

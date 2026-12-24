@@ -1,4 +1,3 @@
-
 import io
 import logging
 import shutil
@@ -26,19 +25,9 @@ from backend.services.qa_service import ask_document
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("docubot")
 
-app = FastAPI(
-    title="DocuBot API",
-    description="RAG-based document question-answering API",
-    version="1.0.0",
-)
+app = FastAPI(title='DocuBot API', description='RAG-based document question-answering API', version='1.0.0')
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=False, allow_methods=['*'], allow_headers=['*'])
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 INDEX_DIR.mkdir(parents=True, exist_ok=True)
@@ -46,38 +35,26 @@ INDEX_DIR.mkdir(parents=True, exist_ok=True)
 MAX_FILE_SIZE = 200 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".doc"}
 
-
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=10000)
     document_id: str = Field(..., min_length=1)
     top_k: int = Field(default=5, ge=1, le=20)
 
-
 @app.get("/")
 def root():
-    return {
-        "message": "DocuBot API is running",
-        "docs": "/docs",
-        "health": "/health",
-    }
-
+    return {'message': 'DocuBot API is running', 'docs': '/docs', 'health': '/health'}
 
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "DocuBot API"}
-
 
 @app.get("/documents")
 def list_documents():
     """Return saved document metadata for the Streamlit frontend."""
     return load_documents()
 
-
 def convert_doc_to_docx(content: bytes, filename: str) -> bytes:
-    """
-    Convert legacy .doc files to .docx using LibreOffice.
-    LibreOffice must be installed for legacy .doc uploads.
-    """
+    """Convert legacy .doc files to .docx using LibreOffice."""
     libreoffice = shutil.which("soffice") or shutil.which("libreoffice")
 
     if not libreoffice:
@@ -132,7 +109,6 @@ def convert_doc_to_docx(content: bytes, filename: str) -> bytes:
 
         return converted_path.read_bytes()
 
-
 def process_word_file(filename: str, content: bytes) -> dict:
     """Extract DOCX text, create chunks and save a vector index."""
     document_id = str(uuid.uuid4())
@@ -142,20 +118,12 @@ def process_word_file(filename: str, content: bytes) -> dict:
     try:
         word_doc = WordDocument(io.BytesIO(content))
 
-        paragraphs = [
-            paragraph.text.strip()
-            for paragraph in word_doc.paragraphs
-            if paragraph.text and paragraph.text.strip()
-        ]
+        paragraphs = [paragraph.text.strip() for paragraph in word_doc.paragraphs if paragraph.text and paragraph.text.strip()]
 
         # Include text from tables, which is common in resumes.
         for table in word_doc.tables:
             for row in table.rows:
-                cell_text = " | ".join(
-                    cell.text.strip()
-                    for cell in row.cells
-                    if cell.text and cell.text.strip()
-                )
+                cell_text = ' | '.join((cell.text.strip() for cell in row.cells if cell.text and cell.text.strip()))
                 if cell_text:
                     paragraphs.append(cell_text)
 
@@ -199,13 +167,7 @@ def process_word_file(filename: str, content: bytes) -> dict:
         documents.append(record)
         save_documents(documents)
 
-        return {
-            **record,
-            "pages_with_text": 1,
-            "vectors_created": vector_info.get(
-                "vectors_created", len(chunks)
-            ),
-        }
+        return {**record, 'pages_with_text': 1, 'vectors_created': vector_info.get('vectors_created', len(chunks))}
 
     except Exception:
         stored_path.unlink(missing_ok=True)
@@ -219,7 +181,6 @@ def process_word_file(filename: str, content: bytes) -> dict:
         (INDEX_DIR / f"{document_id}_chunks.json").unlink(missing_ok=True)
         raise
 
-
 @app.delete("/documents")
 def clear_documents():
     docs = load_documents()
@@ -232,7 +193,6 @@ def clear_documents():
                     child.unlink(missing_ok=True)
     save_documents([])
     return {"status": "success", "deleted": len(docs)}
-
 
 @app.delete("/documents/{document_id}")
 def delete_document(document_id: str):
@@ -251,15 +211,9 @@ def delete_document(document_id: str):
     save_documents(kept)
     return {"status": "success", "deleted": document_id}
 
-
 @app.post("/documents/upload")
 async def upload_document(file: UploadFile = File(...)):
-    """
-    Upload a PDF or Word document.
-
-    IMPORTANT: The multipart field name is 'file', matching the frontend:
-    files={'file': (filename, content, content_type)}
-    """
+    """Upload a PDF or Word document."""
     if not file.filename:
         raise HTTPException(status_code=400, detail="No filename was provided.")
 
@@ -296,16 +250,9 @@ async def upload_document(file: UploadFile = File(...)):
 
             result = process_word_file(filename, content)
 
-        logger.info(
-            "Document indexed: %s (%s)",
-            result.get("filename"),
-            result.get("document_id"),
-        )
+        logger.info('Document indexed: %s (%s)', result.get('filename'), result.get('document_id'))
 
-        return {
-            "message": "Document uploaded and indexed successfully.",
-            **result,
-        }
+        return {'message': 'Document uploaded and indexed successfully.', **result}
 
     except HTTPException:
         raise
@@ -317,7 +264,6 @@ async def upload_document(file: UploadFile = File(...)):
         )
     finally:
         await file.close()
-
 
 @app.post("/ask")
 def ask_question(request: AskRequest):
@@ -331,14 +277,7 @@ def ask_question(request: AskRequest):
         )
 
     documents = load_documents()
-    document = next(
-        (
-            item
-            for item in documents
-            if str(item.get("document_id", "")) == request.document_id
-        ),
-        None,
-    )
+    document = next((item for item in documents if str(item.get('document_id', '')) == request.document_id), None)
 
     if document is None:
         raise HTTPException(
@@ -347,11 +286,7 @@ def ask_question(request: AskRequest):
         )
 
     try:
-        result = ask_document(
-            question=question,
-            document_id=request.document_id,
-            top_k=request.top_k,
-        )
+        result = ask_document(question=question, document_id=request.document_id, top_k=request.top_k)
 
         if isinstance(result, str):
             result = {"answer": result, "sources": []}

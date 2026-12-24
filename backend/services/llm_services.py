@@ -1,14 +1,11 @@
-
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import Groq
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
-
 
 def generate_answer(question: str, context: str) -> str:
     api_key = os.getenv("GROQ_API_KEY")
