@@ -843,7 +843,7 @@ with st.container(border=True):
     )
 
     if st.button("↻ Refresh documents", use_container_width=True):
-        load_documents()
+        st.rerun()
     st.markdown(
         '<div class="section-label">Library</div>',
         unsafe_allow_html=True,
