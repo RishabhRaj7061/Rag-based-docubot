@@ -33,7 +33,7 @@ st.set_page_config(
     page_title="DocuBot | Document AI",
     page_icon="📚",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ----------------------------- Styling ------------------------------------
@@ -233,7 +233,7 @@ st.markdown(
       }
       [data-testid="stExpander"] summary,
       [data-testid="stExpander"] p { color: #edf2ff !important; }
-      [data-testid="stSidebar"] { min-width: 320px; }
+      [data-testid="stSidebar"] { display: none !important; }
         [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarResizeHandle"] { display: none !important; }
         [data-testid="stSidebar"] { transform: none !important; transition: none !important; }
       [data-testid="stSidebar"] * { overflow-wrap: anywhere; }
@@ -705,7 +705,7 @@ ensure_state()
 
 # ----------------------------- Sidebar ------------------------------------
 
-with st.sidebar:
+with st.container(border=True):
     st.markdown(
         """
         <div class="brand">
@@ -1055,7 +1055,7 @@ selected_id = st.session_state.get("selected_document_id", "")
 
 if not selected_id:
     st.info(
-        "Choose a document from the sidebar or upload one "
+        "Choose a document from the options above or upload one "
         "to start asking questions."
     )
     st.stop()
