@@ -718,6 +718,15 @@ ensure_state()
 # ----------------------------- Sidebar ------------------------------------
 
 st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#e3cda6,#d9bd8f 45%,#c9a46f)!important;color:#3b2314!important}.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#3b2314!important}</style>', unsafe_allow_html=True)
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+_tc1, _tc2 = st.columns([4, 1])
+if _tc2.button("🌙 Dark" if not st.session_state.dark_mode else "☀️ Light", key="theme_toggle", use_container_width=True):
+    st.session_state.dark_mode = not st.session_state.dark_mode
+    st.rerun()
+st.markdown('<style>.st-key-theme_toggle button{animation:sunMoonBlink 1.2s ease-in-out infinite!important}@keyframes sunMoonBlink{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 rgba(255,183,71,0)}50%{opacity:.55;transform:scale(1.06);box-shadow:0 0 22px rgba(255,183,71,.95)}}</style>', unsafe_allow_html=True)
+if st.session_state.dark_mode:
+    st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#241407,#3b2314 55%,#170d05)!important;color:#f7ecd9!important}.stApp span,.stApp label,.stApp h1,.stApp h2,.stApp h3{color:#f7ecd9!important}[data-testid="stVerticalBlockBorderWrapper"]{background:rgba(59,35,20,.82)!important;border-color:#8a5a2b!important}[data-testid="stFileUploaderDropzone"]{background:#2e1a0c!important}.stButton>button{background:linear-gradient(135deg,#f0c987,#c98d45)!important;color:#2e1a0c!important}.stButton>button *{color:#2e1a0c!important}</style>', unsafe_allow_html=True)
 with st.container(border=True):
     st.markdown(
         """
