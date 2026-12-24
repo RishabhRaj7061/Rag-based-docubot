@@ -1116,6 +1116,7 @@ for message in history:
                     if snippet:
                         st.write(snippet)
 
+st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#f7ecd9,#efe0c8 45%,#e8d3b0)!important;color:#3b2314!important}.stApp p,.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#3b2314!important}</style>', unsafe_allow_html=True)
 _quick = st.session_state.pop("quick_question", None)
 _qc = st.columns(3)
 for _i, _p in enumerate(["✨ Summarize this document", "📌 Key points", "❓ Quiz me"]):
