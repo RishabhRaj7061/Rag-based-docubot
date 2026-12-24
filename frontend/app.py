@@ -576,7 +576,7 @@ st.markdown(
           border-radius: 14px;
           padding: 12px;
       }
-    </style>
+        /* Chat input: white typed text on dark background (final override) */     [data-testid="stChatInput"],     [data-testid="stChatInput"] > div,     [data-testid="stChatInput"] div[data-baseweb="textarea"],     [data-testid="stChatInput"] div[data-baseweb="base-input"] {         background:#121c31 !important; background-color:#121c31 !important;     }     [data-testid="stChatInput"] textarea {         background:transparent !important;         color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;         caret-color:#ffffff !important;     }     [data-testid="stChatInput"] textarea::placeholder {         color:#cbd5f5 !important; -webkit-text-fill-color:#cbd5f5 !important; opacity:1 !important;     }     [data-testid="stChatInput"] button { color:#ffffff !important; }     </style>
     """,
     unsafe_allow_html=True,
 )
