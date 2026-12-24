@@ -974,7 +974,7 @@ with col1:
     )
 
 with col2:
-    st.markdown('<style>body .stApp h3{animation:none!important;background:#eef2ff!important;color:#17203a!important;border-radius:12px;padding:8px 12px}.stButton>button{animation:none!important}[data-testid=stBottom],[data-testid=stBottom]>div{background:#0b1020!important}[data-testid=stChatInput]{background:#121c31!important;border:1px solid #2a3856!important}[data-testid=stChatInput] textarea{color:#f5f7ff!important}[data-testid=stChatMessage]{animation:none!important}</style>',unsafe_allow_html=True)
+    st.markdown('<style>body .stApp h3{animation:none!important;background:#eef2ff!important;color:#17203a!important;border-radius:12px;padding:8px 12px}.stButton>button{animation:none!important}[data-testid=stBottom],[data-testid=stBottom]>div{background:#0b1020!important}[data-testid=stChatInput]{background:#121c31!important;border:1px solid #2a3856!important}[data-testid=stChatInput] textarea{color:#f5f7ff!important}[data-testid=stChatMessage]{animation:none!important}html body .stApp h3{background:#121c31!important;color:#f5f7ff!important}</style>',unsafe_allow_html=True)
     status_text = (        "Connected"
         if st.session_state.get("api_status") == "online"
         else "Offline"
