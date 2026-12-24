@@ -842,6 +842,10 @@ with st.container(border=True):
         set(st.session_state["selected_for_deletion"]) & available_ids
     )
 
+    if st.button("🧹 Clear data", key="clear_data", use_container_width=True):
+        st.session_state["chat_history"] = {}
+        st.cache_data.clear()
+        st.rerun()
     if st.button("↻ Refresh documents", use_container_width=True):
         st.rerun()
     st.markdown(
@@ -1012,7 +1016,7 @@ with col3:
 
 # ----------------------------- Document chat ------------------------------
 
-st.markdown('<h3 style="color:#ffffff !important;background:transparent !important;">💬 Document chat</h3>', unsafe_allow_html=True)
+st.markdown('<div style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;background:#0f172a !important;font-size:1.5rem;font-weight:700;padding:0.6rem 1rem;border-radius:0.75rem;margin:0.5rem 0;">💬 Document chat</div>', unsafe_allow_html=True)
 
 selected_id = st.session_state.get("selected_document_id", "")
 
