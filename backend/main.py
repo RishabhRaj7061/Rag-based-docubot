@@ -133,10 +133,10 @@ def clear_documents():
 
 def delete_document(document_id: str):
     docs = load_documents()
-    kept = [d for d in docs if d.get("id") != document_id]
+    kept = [d for d in docs if d.get("document_id") != document_id]
     if len(kept) == len(docs): raise HTTPException(status_code=404, detail='Document not found')
     for doc in docs:
-        if doc.get("id") == document_id:
+        if doc.get("document_id") == document_id:
             for key in ("stored_path", "index_path"):
                 path = Path(doc.get(key, ""))
                 if path.is_dir(): shutil.rmtree(path, ignore_errors=True)
