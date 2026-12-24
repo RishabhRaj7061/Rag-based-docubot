@@ -1138,7 +1138,7 @@ for message in history:
                         st.write(snippet)
 
 st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#ffffff,#f5f5f7 55%,#e8e8ed)!important;color:#1d1d1f!important}.stApp span,.stApp label{color:#1d1d1f!important}.stButton>button{background:linear-gradient(135deg,#0071e3,#0066cc)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#1d1d1f!important}</style>', unsafe_allow_html=True)
-_quick = st.session_state.pop("quick_question", None)
+st.markdown('<style>html body .stApp,html body [data-testid="stAppViewContainer"],html body [data-testid="stMain"],html body [data-testid="stBottom"],html body [data-testid="stHeader"]{background:linear-gradient(160deg,#070a18,#0b1026 45%,#0a1428)!important;color:#edf2ff!important}html body .stApp h1,html body .stApp h2,html body .stApp h3,html body .stApp p,html body .stApp li,html body .stApp label{color:#edf2ff!important}</style>', unsafe_allow_html=True) if st.session_state.dark_mode else None; _quick = st.session_state.pop("quick_question", None)
 _qc = st.columns(3)
 for _i, _p in enumerate(["✨ Summarize this document", "📌 Key points", "❓ Quiz me"]):
     if _qc[_i].button(_p, use_container_width=True):
