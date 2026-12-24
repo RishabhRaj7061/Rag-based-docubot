@@ -1077,7 +1077,7 @@ for _i, _p in enumerate(["✨ Summarize this document", "📌 Key points", "❓ 
 with st.form("ask_question_form", clear_on_submit=True):
         _typed = st.text_input("Ask a question about your selected document…", label_visibility="collapsed")
         _sent = st.form_submit_button("Send")
-    question = _quick or (_typed.strip() if _sent and _typed.strip() else None)
+question = _quick or (_typed.strip() if _sent and _typed.strip() else None)
 
 
 if question:
