@@ -1012,7 +1012,7 @@ with col3:
 
 # ----------------------------- Document chat ------------------------------
 
-st.markdown("### 💬 Document chat")
+st.markdown('<h3 style="color:#ffffff !important;background:transparent !important;">💬 Document chat</h3>', unsafe_allow_html=True)
 
 selected_id = st.session_state.get("selected_document_id", "")
 
@@ -1074,9 +1074,11 @@ for _i, _p in enumerate(["✨ Summarize this document", "📌 Key points", "❓ 
     if _qc[_i].button(_p, use_container_width=True):
         st.session_state["quick_question"] = _p.split(" ", 1)[1]
         st.rerun()
-question = _quick or st.chat_input(
-    "Ask a question about your selected document…"
-)
+with st.form("ask_question_form", clear_on_submit=True):
+        _typed = st.text_input("Ask a question about your selected document…", label_visibility="collapsed")
+        _sent = st.form_submit_button("Send")
+    question = _quick or (_typed.strip() if _sent and _typed.strip() else None)
+
 
 if question:
     history.append({"role": "user", "content": question})
