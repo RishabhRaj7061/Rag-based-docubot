@@ -234,7 +234,7 @@ st.markdown(
       [data-testid="stExpander"] summary,
       [data-testid="stExpander"] p { color: #edf2ff !important; }
       [data-testid="stSidebar"] { display: none !important; }
-        .stApp { background: linear-gradient(135deg,#f7ecd9,#efe0c8 45%,#e8d3b0) !important; color:#3b2314 !important; animation: beigeShift 12s ease-in-out infinite alternate; }
+        .stApp { background: linear-gradient(135deg,#e3cda6,#d9bd8f 45%,#c9a46f) !important; color:#3b2314 !important; animation: beigeShift 12s ease-in-out infinite alternate; }
         @keyframes beigeShift { from { background-position:0% 50%; } to { background-position:100% 50%; } }
         .stApp h1, .stApp h2, .stApp h3 { color:#3b2314 !important; background: linear-gradient(90deg,transparent,rgba(210,164,105,.55),transparent); background-size:200% 45%; background-repeat:no-repeat; background-position:0 88%; animation: textSweep 3.5s ease-in-out infinite, fadeUp .8s ease both; }
         @keyframes textSweep { 0% { background-position:120% 88%; } 100% { background-position:-120% 88%; } }
@@ -717,7 +717,7 @@ ensure_state()
 
 # ----------------------------- Sidebar ------------------------------------
 
-st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#f7ecd9,#efe0c8 45%,#e8d3b0)!important;color:#3b2314!important}.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#3b2314!important}</style>', unsafe_allow_html=True)
+st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#e3cda6,#d9bd8f 45%,#c9a46f)!important;color:#3b2314!important}.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#3b2314!important}</style>', unsafe_allow_html=True)
 with st.container(border=True):
     st.markdown(
         """
@@ -1117,7 +1117,7 @@ for message in history:
                     if snippet:
                         st.write(snippet)
 
-st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#f7ecd9,#efe0c8 45%,#e8d3b0)!important;color:#3b2314!important}.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#3b2314!important}</style>', unsafe_allow_html=True)
+st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#e3cda6,#d9bd8f 45%,#c9a46f)!important;color:#3b2314!important}.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#f7ecd9!important}.stButton>button *{color:#f7ecd9!important}[data-testid="stFileUploaderDropzone"] *{color:#3b2314!important}</style>', unsafe_allow_html=True)
 _quick = st.session_state.pop("quick_question", None)
 _qc = st.columns(3)
 for _i, _p in enumerate(["✨ Summarize this document", "📌 Key points", "❓ Quiz me"]):
