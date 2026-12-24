@@ -746,7 +746,7 @@ with st.container(border=True):
           <div>
             <div class="brand-title">DocuBot</div>
             <div class="muted" style="font-size:12px">
-              DOCUMENT INTELLIGENCE
+              DOCUMENT INTELLIGENCE</p><p><a href="https://github.com/RishabhRaj7061" target="_blank" style="color:#ffffff !important;text-decoration:none;font-weight:600;"><img src="https://github.com/RishabhRaj7061.png?size=64" width="28" height="28" style="border-radius:50%;vertical-align:middle;margin-right:6px;">Created by RishabhRaj7061 <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="20" height="20" style="vertical-align:middle;background:#ffffff;border-radius:50%;margin-left:4px;"></a>
             </div>
           </div>
         </div>
