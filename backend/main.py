@@ -220,6 +220,38 @@ def process_word_file(filename: str, content: bytes) -> dict:
         raise
 
 
+@app.delete("/documents")
+def clear_documents():
+    docs = load_documents()
+    for folder in (UPLOAD_DIR, INDEX_DIR):
+        if folder.exists():
+            for child in folder.iterdir():
+                if child.is_dir():
+                    shutil.rmtree(child, ignore_errors=True)
+                elif child.name != "documents.json":
+                    child.unlink(missing_ok=True)
+    save_documents([])
+    return {"status": "success", "deleted": len(docs)}
+
+
+@app.delete("/documents/{document_id}")
+def delete_document(document_id: str):
+    docs = load_documents()
+    kept = [d for d in docs if d.get("id") != document_id]
+    if len(kept) == len(docs):
+        raise HTTPException(status_code=404, detail="Document not found")
+    for doc in docs:
+        if doc.get("id") == document_id:
+            for key in ("stored_path", "index_path"):
+                path = Path(doc.get(key, ""))
+                if path.is_dir():
+                    shutil.rmtree(path, ignore_errors=True)
+                elif path.exists():
+                    path.unlink()
+    save_documents(kept)
+    return {"status": "success", "deleted": document_id}
+
+
 @app.post("/documents/upload")
 async def upload_document(file: UploadFile = File(...)):
     """

@@ -843,6 +843,7 @@ with st.container(border=True):
     )
 
     if st.button("🧹 Clear data", key="clear_data", use_container_width=True):
+        api_request("DELETE", "/documents", timeout=120)
         st.session_state["chat_history"] = {}
         st.cache_data.clear()
         st.rerun()
