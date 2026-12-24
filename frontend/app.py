@@ -234,6 +234,8 @@ st.markdown(
       [data-testid="stExpander"] summary,
       [data-testid="stExpander"] p { color: #edf2ff !important; }
       [data-testid="stSidebar"] { min-width: 320px; }
+        [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="stSidebarResizeHandle"] { display: none !important; }
+        [data-testid="stSidebar"] { transform: none !important; transition: none !important; }
       [data-testid="stSidebar"] * { overflow-wrap: anywhere; }
 
 
@@ -729,7 +731,7 @@ with st.sidebar:
     try:
         api_request("GET", "/health", timeout=8)
         st.session_state["api_status"] = "online"
-        st.success("Backend connected", icon="🟢")
+        pass
     except Exception:
         st.session_state["api_status"] = "offline"
         st.error("Backend unavailable", icon="🔴")
@@ -973,8 +975,8 @@ with st.sidebar:
         st.session_state["selected_document_id"] = ""
 
     st.markdown("---")
-    st.caption("🔒 Your files stay in this project's local data folder.")
-    st.caption(f"Backend: {_URL}")
+    pass
+    pass
 
 # ----------------------------- Main content -------------------------------
 
