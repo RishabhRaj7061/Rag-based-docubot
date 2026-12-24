@@ -851,8 +851,6 @@ with st.container(border=True):
     st.caption(f"{len(documents)} documents")
 
     if documents:
-        # Each filename gets a circular select/deselect button.
-        st.caption("Select the circles beside files you want to delete.")
 
         for doc in documents:
             doc_id = document_id(doc)
@@ -861,27 +859,8 @@ with st.container(border=True):
                 continue
 
             filename = display_name(doc)
-            is_selected = (
-                doc_id in st.session_state["selected_for_deletion"]
-            )
-
-            circle_label = "🔵" if is_selected else "⚪"
-
             circle_col, name_col = st.columns([1, 5])
 
-            with circle_col:
-                st.button(
-                    circle_label,
-                    key=f"delete_select_{doc_id}",
-                    help=(
-                        "Deselect this document"
-                        if is_selected
-                        else "Select this document for deletion"
-                    ),
-                    on_click=toggle_delete_selection,
-                    args=(doc_id,),
-                    use_container_width=True,
-                )
 
             with name_col:
                 # Escape filename before inserting it into HTML.
@@ -892,45 +871,6 @@ with st.container(border=True):
                     unsafe_allow_html=True,
                 )
 
-        selected_count = len(st.session_state["selected_for_deletion"])
-
-        st.caption(f"{selected_count} document(s) selected")
-
-        if st.button(
-            "🗑️ Delete",
-            use_container_width=True,
-            disabled=selected_count == 0,
-            type="primary",
-            key="open_delete_confirmation",
-        ):
-            st.session_state["delete_confirmation"] = True
-
-        if st.session_state["delete_confirmation"] and selected_count:
-            st.warning(
-                f"You are about to permanently delete "
-                f"{selected_count} selected document(s)."
-            )
-
-            confirm_col, cancel_col = st.columns(2)
-
-            with confirm_col:
-                st.button(
-                    "Confirm delete",
-                    key="confirm_delete",
-                    type="primary",
-                    use_container_width=True,
-                    on_click=delete_selected_documents,
-                )
-
-            with cancel_col:
-                st.button(
-                    "Cancel",
-                    key="cancel_delete",
-                    use_container_width=True,
-                    on_click=lambda: st.session_state.update(
-                        {"delete_confirmation": False}
-                    ),
-                )
 
         # Chat document selector
         options = {
@@ -993,17 +933,6 @@ with st.container(border=True):
                 unsafe_allow_html=True,
             )
 
-            if st.button(
-                "🧹 Clear data",
-                use_container_width=True,
-                key="clear_history",
-            ):
-                clear_current_history()
-                st.toast(
-                    "Chat history cleared. Your documents are unchanged.",
-                    icon="🧹",
-                )
-                st.rerun()
 
     else:
         st.info("No documents yet.")
@@ -1045,13 +974,12 @@ with col1:
     )
 
 with col2:
-    status_text = (
-        "Connected"
+st.markdown('<style>.stApp h3{animation:none!important;background:#eef2ff!important;color:#17203a!important;border-radius:12px;padding:8px 12px}.stButton>button{animation:none!important}[data-testid=stBottom],[data-testid=stBottom]>div{background:#0b1020!important}[data-testid=stChatInput]{background:#121c31!important;border:1px solid #2a3856!important}[data-testid=stChatInput] textarea{color:#f5f7ff!important}[data-testid=stChatMessage]{animation:none!important}</style>',unsafe_allow_html=True)    status_text = (
+    status_text = (        "Connected"
         if st.session_state.get("api_status") == "online"
         else "Offline"
     )
-    st.markdown(
-        f"""
+    st.markdown(        f"""
         <div class="metric metric-green">
           <div class="metric-label">BACKEND STATUS</div>
           <div class="metric-value">{status_text}</div>
