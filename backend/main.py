@@ -137,10 +137,9 @@ def delete_document(document_id: str):
     if len(kept) == len(docs): raise HTTPException(status_code=404, detail='Document not found')
     for doc in docs:
         if doc.get("document_id") == document_id:
-            for key in ("stored_path", "index_path"):
-                path = Path(doc.get(key, ""))
-                if path.is_dir(): shutil.rmtree(path, ignore_errors=True)
-                if path.exists(): path.unlink()
+            (UPLOAD_DIR / doc.get("stored_filename", "x")).unlink(missing_ok=True)
+            shutil.rmtree(INDEX_DIR / document_id, ignore_errors=True)
+            [f.unlink(missing_ok=True) for f in INDEX_DIR.glob(f"{document_id}.*")]
     save_documents(kept)
     return {"status": "success", "deleted": document_id}
 
