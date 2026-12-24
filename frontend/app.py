@@ -835,10 +835,10 @@ with st.container(border=True):
     if st.button("↻ Refresh documents", use_container_width=True):
         load_documents()
     st.markdown(
-        '<div class="section-label">Your library</div>',
+        '<div class="section-label">Library</div>',
         unsafe_allow_html=True,
     )
-    st.caption(f"{len(documents)} document(s) available")
+    st.caption(f"{len(documents)} documents")
 
     if documents:
         # Each filename gets a circular select/deselect button.
@@ -996,7 +996,7 @@ with st.container(border=True):
                 st.rerun()
 
     else:
-        st.info("Upload a document to begin chatting.")
+        st.info("No documents yet.")
         st.session_state["selected_document_id"] = ""
 
     st.markdown("---")
