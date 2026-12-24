@@ -770,11 +770,11 @@ with st.container(border=True):
     )
 
     uploaded_files = st.file_uploader(
-        "Upload PDF or Word files",
+        "Choose PDF or Word files",
         type=["pdf", "doc", "docx"],
         accept_multiple_files=True,
         help="PDF, DOC, and DOCX files are supported.",
-        label_visibility="collapsed",
+        label_visibility="visible",
         key="document_uploader",
     )
 
