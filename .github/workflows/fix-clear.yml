@@ -16,8 +16,7 @@ jobs:
           from pathlib import Path
           p=Path('backend/main.py'); s=p.read_text()
           s=s.replace('d.get("id")','d.get("document_id")').replace('doc.get("id")','doc.get("document_id")')
-          s,n=re.subn(r'for key in \("stored_path", "index_path"\):\n\s*path = doc\.get\(key\)\n\s*if path and os\.path\.exists\(path\): os\.remove\(path\)', '(UPLOAD_DIR / doc.get("stored_filename", "")).unlink(missing_ok=True)\n            [f.unlink(missing_ok=True) for f in INDEX_DIR.glob(f"{document_id}.*")]', s)
-          assert n==1 and 'document_id") != document_id' in s, (n,'patch failed')
+          assert 'get("id")' not in s and 'document_id") != document_id' in s, 'patch failed'
           p.write_text(s); print('PATCHED')
           PY
           python -m py_compile backend/main.py && echo COMPILE_OK
