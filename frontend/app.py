@@ -726,7 +726,7 @@ if _tc2.button("🌙 Dark" if not st.session_state.dark_mode else "☀️ Light"
     st.rerun()
 st.markdown('<style>.st-key-theme_toggle button{animation:sunMoonBlink 1.2s ease-in-out infinite!important}@keyframes sunMoonBlink{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 rgba(255,183,71,0)}50%{opacity:.55;transform:scale(1.06);box-shadow:0 0 22px rgba(255,183,71,.95)}}</style>', unsafe_allow_html=True)
 if st.session_state.dark_mode:
-    st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#241407,#3b2314 55%,#170d05)!important;color:#f7ecd9!important}.stApp span,.stApp label,.stApp h1,.stApp h2,.stApp h3{color:#f7ecd9!important}[data-testid="stVerticalBlockBorderWrapper"]{background:rgba(59,35,20,.82)!important;border-color:#8a5a2b!important}[data-testid="stFileUploaderDropzone"]{background:#2e1a0c!important}.stButton>button{background:linear-gradient(135deg,#f0c987,#c98d45)!important;color:#2e1a0c!important}.stButton>button *{color:#2e1a0c!important}</style>', unsafe_allow_html=True)
+    st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#0b1026,#1e1b4b 55%,#082f49)!important;color:#f7ecd9!important}.stApp span,.stApp label,.stApp h1,.stApp h2,.stApp h3{color:#f7ecd9!important}[data-testid="stVerticalBlockBorderWrapper"]{background:rgba(59,35,20,.82)!important;border-color:#8a5a2b!important}[data-testid="stFileUploaderDropzone"]{background:#2e1a0c!important}.stButton>button{background:linear-gradient(135deg,#22d3ee,#818cf8)!important;color:#2e1a0c!important}.stButton>button *{color:#2e1a0c!important}</style>', unsafe_allow_html=True)
 with st.container(border=True):
     st.markdown(
         """
