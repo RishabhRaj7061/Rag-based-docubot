@@ -1,4 +1,4 @@
-import html, os
+import html, os, hashlib, hmac, json, secrets, time, urllib.request
 from typing import Any
 import requests, streamlit as st
 URL=(os.getenv("DOCUBOT_API_URL") or st.secrets.get("DOCUBOT_API_URL","https://rag-based-docubot-7krr.onrender.com")).rstrip("/")
@@ -39,6 +39,16 @@ a{color:#0A66C2!important;font-weight:600}
 .skeleton{background:#e8e8e8;border-radius:8px;height:18px;margin:10px 0;animation:pulse 1.2s infinite alternate}
 @keyframes pulse{from{opacity:.5}to{opacity:1}}
 </style>""",unsafe_allow_html=True)
+
+def _secret(k):
+    try: return st.secrets.get(k) or os.getenv(k)
+    except Exception: return os.getenv(k)
+def send_otp(email,code):
+    key=_secret("BREVO_API_KEY");sender=_secret("SMTP_USER") or _secret("OTP_SENDER_EMAIL")
+    if not key or not sender: raise RuntimeError("OTP email setup pending")
+    payload={"sender":{"name":"DocuBot","email":sender},"to":[{"email":email}],"subject":"Your DocuBot login code","textContent":f"Your DocuBot login code is {code}. It expires in 10 minutes."}
+    req=urllib.request.Request("https://api.brevo.com/v3/smtp/email",data=json.dumps(payload).encode(),headers={"api-key":key,"Content-Type":"application/json"},method="POST")
+    urllib.request.urlopen(req,timeout=20)
 def api(method,path,**kw):
     r=requests.request(method,f"{URL}{path}",timeout=kw.pop("timeout",180),**kw);r.raise_for_status()
     return r.json() if r.content else {}
@@ -69,9 +79,21 @@ else:
         except Exception: ready=False
         if ready and st.button("Continue with Google",use_container_width=True): st.login()
         email=st.text_input("Email",placeholder="you@example.com")
-        if st.button("Sign in",key="login",use_container_width=True):
-            if "@" in email and "." in email.split("@")[-1]: st.session_state["user"]=email.strip();st.rerun()
+        if st.button("Send OTP",key="send_otp",use_container_width=True):
+            if "@" in email and "." in email.split("@")[-1]:
+                code=f"{secrets.randbelow(1000000):06d}"
+                try:
+                    send_otp(email.strip(),code)
+                    st.session_state["otp"]={"email":email.strip().lower(),"hash":hashlib.sha256(f"{email.strip().lower()}:{code}".encode()).hexdigest(),"exp":time.time()+600}
+                    st.success("OTP sent to your email.")
+                except Exception as e: st.error(f"Could not send OTP: {e}")
             else: st.error("Enter a valid email address.")
+        otp=st.text_input("Enter OTP",placeholder="6-digit code",max_chars=6)
+        if st.button("Verify OTP & Sign in",key="login",use_container_width=True):
+            rec=st.session_state.get("otp",{})
+            ok=rec.get("email")==email.strip().lower() and time.time()<rec.get("exp",0) and hmac.compare_digest(rec.get("hash",""),hashlib.sha256(f"{email.strip().lower()}:{otp.strip()}".encode()).hexdigest())
+            if ok: st.session_state["user"]=email.strip();st.rerun()
+            else: st.error("Invalid or expired OTP.")
         if st.button("Continue as Guest",use_container_width=True): st.session_state["user"]="Guest";st.rerun()
         st.caption("Created by Rishabh Raj")
     st.stop()
@@ -79,7 +101,7 @@ _sk=st.empty();_sk.markdown('<div class="card"><div class="skeleton" style="widt
 try: api("GET","/health",timeout=8);status="Connected"
 except Exception: status="Offline"
 _sk.empty()
-st.markdown('<div class="card" style="display:flex;align-items:center;gap:16px;padding:16px 20px"><div style="width:56px;height:56px;border-radius:50%;background:#0A66C2;color:#fff;font-size:26px;font-weight:700;line-height:56px;text-align:center">D</div><div><b style="font-size:22px">DocuBot</b><div class="muted">Document AI Assistant · Created by <b>Rishabh Raj</b></div></div></div>',unsafe_allow_html=True)
+st.markdown('<div class="card" style="display:flex;align-items:center;gap:16px;padding:16px 20px"><div style="width:56px;height:56px;border-radius:50%;background:#0A66C2;color:#fff;font-size:26px;font-weight:700;line-height:56px;text-align:center">D</div><div><b style="font-size:22px">DocuBot</b><div class="muted">Document AI Assistant</div></div></div>',unsafe_allow_html=True)
 _recent=[m["content"] for v in st.session_state["chat"].values() for m in v if m["role"]=="user"][-5:]
 if _recent:
     st.markdown("### Recent questions")
@@ -134,7 +156,7 @@ quick=st.session_state.pop("quick",None);cols=st.columns(3)
 for i,p in enumerate(["Summarize this document","Key points","Quiz me"]):
     if cols[i].button(p,use_container_width=True): st.session_state["quick"]=p;st.rerun()
 with st.form("ask",clear_on_submit=True):
-    typed=st.text_input("Ask a question",placeholder="Ask a question about your selected document…",label_visibility="collapsed");sent=st.form_submit_button("Send")
+    typed=st.text_area("Ask a question",placeholder="Ask a question about your selected document…",label_visibility="collapsed",height=110);sent=st.form_submit_button("Send")
 q=quick or (typed.strip() if sent and typed.strip() else None)
 if q:
     hist.append({"role":"user","content":q})
