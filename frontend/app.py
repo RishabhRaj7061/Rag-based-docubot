@@ -154,7 +154,7 @@ hist=st.session_state["chat"].setdefault(sel,[])
 for _idx,m in enumerate(hist):
     with st.chat_message(m["role"]): st.markdown(m["content"])
     if _idx==next((i for i,x in enumerate(hist) if x["role"]=="assistant"),-1):
-        import streamlit.components.v1 as components;components.html(f'<button onclick="navigator.clipboard.writeText({json.dumps(m["content"])})" style="background:#fff;color:#0A66C2;border:1px solid #0A66C2;border-radius:24px;padding:6px 16px;font-weight:600;cursor:pointer">Copy</button>',height=40)
+        import streamlit.components.v1 as components;components.html(f'<button onclick="navigator.clipboard.writeText({json.dumps(m["content"])}).then(()=>this.innerText=&quot;Copied&quot;)" style="background:#fff;color:#0A66C2;border:1px solid #0A66C2;border-radius:24px;padding:6px 16px;font-weight:600;cursor:pointer">Copy</button>',height=40)
     if True:
         if m.get("sources"):
             with st.expander("View retrieved sources"):
