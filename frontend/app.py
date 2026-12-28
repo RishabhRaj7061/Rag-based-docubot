@@ -81,8 +81,6 @@ try: api("GET","/health",timeout=8);status="Connected"
 except Exception: status="Offline"
 _sk.empty()
 st.markdown(f'<div class="profile"><div class="profile-top"></div><div class="profile-body"><div class="avatar">D</div><b style="font-size:22px">DocuBot</b><div class="muted">Document AI Assistant</div><div>Created by <b>Rishabh Raj</b></div><div class="muted"></div></div></div>',unsafe_allow_html=True)
-st.markdown('<div class="card"><b>Share DocuBot</b><br><a href="https://wa.me/?text=Try%20DocuBot%20https://rag-based-docubot.streamlit.app/" target="_blank">Share on WhatsApp</a></div>',unsafe_allow_html=True)
-st.code("https://rag-based-docubot.streamlit.app/",language=None)
 _recent=[m["content"] for v in st.session_state["chat"].values() for m in v if m["role"]=="user"][-5:]
 if _recent:
     st.markdown("### Recent questions")
