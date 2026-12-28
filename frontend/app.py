@@ -145,10 +145,6 @@ hist=st.session_state["chat"].setdefault(sel,[])
 for m in hist:
     st.markdown(f'<div class="bubble-{"user" if m["role"]=="user" else "bot"}">{html.escape(m["content"])}</div>',unsafe_allow_html=True)
     if True:
-        if m["role"]=="assistant":
-            a1,a2=st.columns(2)
-            a1.code(m["content"],language=None)
-            if a2.button("👍 Helpful",key=f"help_{id(m)}"): st.success("Thanks for feedback ✓")
         if m.get("sources"):
             with st.expander("View retrieved sources"):
                 for s in m["sources"]: st.markdown(f"**{s.get('filename','Document')} · Page {s.get('page',s.get('page_number','Unknown'))}**");st.write(s.get("text",""))
