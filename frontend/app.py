@@ -142,8 +142,10 @@ st.markdown("### Document chat")
 sel=st.session_state["selected"]
 if not sel: st.info("Upload or choose a document to start.");st.stop()
 hist=st.session_state["chat"].setdefault(sel,[])
-for m in hist:
-    st.markdown(f'<div class="bubble-{"user" if m["role"]=="user" else "bot"}">{html.escape(m["content"])}</div>',unsafe_allow_html=True)
+for _idx,m in enumerate(hist):
+    with st.chat_message(m["role"]): st.markdown(m["content"])
+    if _idx==next((i for i,x in enumerate(hist) if x["role"]=="assistant"),-1):
+        _txt=json.dumps(m["content"]);st.markdown(f'<button onclick="navigator.clipboard.writeText({ _txt })" style="background:#fff;color:#0A66C2;border:1px solid #0A66C2;border-radius:24px;padding:6px 16px;font-weight:600;cursor:pointer">Copy</button>',unsafe_allow_html=True)
     if True:
         if m.get("sources"):
             with st.expander("View retrieved sources"):
