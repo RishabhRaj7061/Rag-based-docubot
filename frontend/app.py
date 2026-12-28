@@ -68,9 +68,9 @@ else:
         try: ready="auth" in st.secrets
         except Exception: ready=False
         if ready and st.button("Continue with Google",use_container_width=True): st.login()
-        name=st.text_input("Name",placeholder="Your name");email=st.text_input("Email",placeholder="you@example.com")
+        email=st.text_input("Email",placeholder="you@example.com")
         if st.button("Sign in",key="login",use_container_width=True):
-            if "@" in email and "." in email.split("@")[-1]: st.session_state["user"]=name.strip() or email.strip();st.rerun()
+            if "@" in email and "." in email.split("@")[-1]: st.session_state["user"]=email.strip();st.rerun()
             else: st.error("Enter a valid email address.")
         if st.button("Continue as Guest",use_container_width=True): st.session_state["user"]="Guest";st.rerun()
         st.caption("Created by Rishabh Raj")
