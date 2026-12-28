@@ -79,7 +79,7 @@ _sk=st.empty();_sk.markdown('<div class="card"><div class="skeleton" style="widt
 try: api("GET","/health",timeout=8);status="Connected"
 except Exception: status="Offline"
 _sk.empty()
-st.markdown(f'<div class="profile"><div class="profile-top"></div><div class="profile-body"><div class="avatar">D</div><b style="font-size:22px">DocuBot</b><div class="muted">Document AI Assistant</div><div>Created by <b>Rishabh Raj</b></div><div class="muted"></div></div></div>',unsafe_allow_html=True)
+st.markdown('<div class="card" style="display:flex;align-items:center;gap:16px;padding:16px 20px"><div style="width:56px;height:56px;border-radius:50%;background:#0A66C2;color:#fff;font-size:26px;font-weight:700;line-height:56px;text-align:center">D</div><div><b style="font-size:22px">DocuBot</b><div class="muted">Document AI Assistant · Created by <b>Rishabh Raj</b></div></div></div>',unsafe_allow_html=True)
 _recent=[m["content"] for v in st.session_state["chat"].values() for m in v if m["role"]=="user"][-5:]
 if _recent:
     st.markdown("### Recent questions")
