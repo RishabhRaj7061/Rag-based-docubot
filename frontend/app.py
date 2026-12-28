@@ -78,22 +78,31 @@ else:
         try: ready="auth" in st.secrets
         except Exception: ready=False
         if ready and st.button("Continue with Google",use_container_width=True): st.login()
-        email=st.text_input("Email",placeholder="you@example.com")
-        if st.button("Send OTP",key="send_otp",use_container_width=True):
-            if "@" in email and "." in email.split("@")[-1]:
-                code=f"{secrets.randbelow(1000000):06d}"
-                try:
-                    send_otp(email.strip(),code)
-                    st.session_state["otp"]={"email":email.strip().lower(),"hash":hashlib.sha256(f"{email.strip().lower()}:{code}".encode()).hexdigest(),"exp":time.time()+600}
-                    st.success("OTP sent to your email.")
+        def _send(email):
+            code=f"{secrets.randbelow(1000000):06d}"
+            send_otp(email.strip(),code)
+            st.session_state["otp"]={"email":email.strip().lower(),"hash":hashlib.sha256(f"{email.strip().lower()}:{code}".encode()).hexdigest(),"exp":time.time()+600}
+            st.session_state["otp_email"]=email.strip()
+        if not st.session_state.get("otp_email"):
+            email=st.text_input("Email",placeholder="you@example.com")
+            if st.button("Send OTP",key="send_otp",use_container_width=True):
+                if "@" in email and "." in email.split("@")[-1]:
+                    try: _send(email);st.rerun()
+                    except Exception as e: st.error(f"Could not send OTP: {e}")
+                else: st.error("Enter a valid email address.")
+        else:
+            email=st.session_state["otp_email"]
+            st.success(f"OTP sent to {email}")
+            otp=st.text_input("Enter OTP",placeholder="6-digit code",max_chars=6)
+            b1,b2=st.columns(2)
+            if b1.button("Sign in",key="login",use_container_width=True):
+                rec=st.session_state.get("otp",{})
+                ok=rec.get("email")==email.lower() and time.time()<rec.get("exp",0) and hmac.compare_digest(rec.get("hash",""),hashlib.sha256(f"{email.lower()}:{otp.strip()}".encode()).hexdigest())
+                if ok: st.session_state["user"]=email;st.session_state.pop("otp_email",None);st.rerun()
+                else: st.error("Invalid or expired OTP.")
+            if b2.button("Resend OTP",key="resend_otp",use_container_width=True):
+                try: _send(email);st.success("OTP resent.")
                 except Exception as e: st.error(f"Could not send OTP: {e}")
-            else: st.error("Enter a valid email address.")
-        otp=st.text_input("Enter OTP",placeholder="6-digit code",max_chars=6)
-        if st.button("Verify OTP & Sign in",key="login",use_container_width=True):
-            rec=st.session_state.get("otp",{})
-            ok=rec.get("email")==email.strip().lower() and time.time()<rec.get("exp",0) and hmac.compare_digest(rec.get("hash",""),hashlib.sha256(f"{email.strip().lower()}:{otp.strip()}".encode()).hexdigest())
-            if ok: st.session_state["user"]=email.strip();st.rerun()
-            else: st.error("Invalid or expired OTP.")
         if st.button("Continue as Guest",use_container_width=True): st.session_state["user"]="Guest";st.rerun()
         st.caption("Created by Rishabh Raj")
     st.stop()
