@@ -62,10 +62,9 @@ if st.session_state.get("user"):
         st.rerun()
     st.caption(f"Signed in as {st.session_state['user']}")
 else:
-    act.button("Sign in",use_container_width=True)
     st.markdown('<div class="band"><h1 style="font-weight:400">Ask your documents. Get grounded answers.</h1><p class="muted" style="font-size:20px">Sign in to upload PDFs and chat with them.</p></div>',unsafe_allow_html=True)
     with st.container(border=True):
-        st.markdown("### Sign in")
+        st.markdown("### Welcome back")
         try: ready="auth" in st.secrets
         except Exception: ready=False
         if ready and st.button("Continue with Google",use_container_width=True): st.login()
