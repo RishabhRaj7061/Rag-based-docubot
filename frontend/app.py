@@ -116,6 +116,87 @@ if st.session_state.dark_mode:
     st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"]{background:#0d1117!important;background-image:none!important}.stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp span,.stApp label,.stApp small{color:#e6edf3!important;opacity:1!important}.stButton>button{color:#fff!important}.stButton>button *{color:#fff!important}.stButton>button:disabled{opacity:.85!important}[data-testid="stFileUploaderDropzone"] button{background:#1f6feb!important;color:#fff!important;border-radius:999px!important}[data-testid="stFileUploaderDropzone"] button *{color:#fff!important}[data-testid="stMarkdownContainer"] *{color:#e6edf3!important}[data-testid="stFileUploaderDropzone"] *{color:#1f2328!important;opacity:1!important}[data-testid="stFileUploaderDropzone"] button,[data-testid="stFileUploaderDropzone"] button *{color:#fff!important}</style>', unsafe_allow_html=True)
 if not st.session_state.dark_mode:
     st.markdown('<style>.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:linear-gradient(135deg,#faf3e7,#f3e5cf 55%,#ecd9b8)!important;color:#3b2314!important;font-family:Georgia,"Times New Roman",serif!important}.stApp h1,.stApp h2,.stApp h3{font-family:Georgia,"Times New Roman",serif!important;color:#3b2314!important;letter-spacing:-.02em}.stApp span,.stApp label{color:#3b2314!important}.stButton>button{background:linear-gradient(135deg,#5a3418,#3b2314)!important;color:#faf3e7!important;border:1px solid #8a5a2b!important;border-radius:999px!important;box-shadow:0 6px 18px rgba(59,35,20,.25)!important}.stButton>button *{color:#faf3e7!important}[data-testid="stVerticalBlockBorderWrapper"]{background:rgba(255,250,240,.88)!important;border:1px solid #d8bd93!important;border-radius:24px!important;box-shadow:0 18px 40px rgba(59,35,20,.14)!important}[data-testid="stFileUploaderDropzone"]{background:#fffaf0!important;border:2px dashed #b07d45!important;border-radius:20px!important}[data-testid="stFileUploaderDropzone"] button{background:#5a3418!important;color:#fff!important;border-radius:999px!important}[data-testid="stFileUploaderDropzone"] button *{color:#fff!important}[data-testid="stFileUploaderDropzone"] *{color:#5a3418!important;opacity:1!important}[data-testid="stFileUploaderDropzone"] button,[data-testid="stFileUploaderDropzone"] button *{color:#fff!important}.stButton>button:disabled{opacity:.8!important}.stButton>button:disabled *{color:#faf3e7!important}</style>', unsafe_allow_html=True)
+
+# --- LinkedIn design (design.md) + functional login ---
+st.session_state.dark_mode=False
+st.markdown("""<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+html,body,[class*="css"]{font-family:'Source Sans 3',Arial,sans-serif!important}
+.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"],[data-testid="stBottom"],[data-testid="stBottom"]>div{background:#F3F6F8!important;color:#000!important}
+.stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp li,.stApp label,.stApp span{color:#000!important;letter-spacing:normal!important}
+.stApp h1{animation:none!important;border:none!important;white-space:normal!important}
+.stApp h1::after{content:''!important;animation:none!important}
+.muted,.stApp .muted{color:#666!important}
+.hero{background:#fff!important;border:1px solid #ddd!important;border-radius:8px!important;box-shadow:none!important;animation:none!important}
+.hero h1{color:#000!important;-webkit-text-fill-color:#000!important;background:none!important;font-size:32px!important;font-weight:400!important}
+.hero p{color:#666!important;font-size:16px!important}
+.hero .section-label,.section-label{color:#0A66C2!important}
+.brand-icon{background:#0A66C2!important;border-radius:8px!important;animation:none!important;box-shadow:none!important;color:#fff!important}
+.brand-title{background:none!important;color:#000!important;-webkit-text-fill-color:#000!important}
+.metric,.doc-card,[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stChatMessage"],[data-testid="stExpander"]{background:#fff!important;border:1px solid #ddd!important;border-radius:8px!important;box-shadow:none!important;color:#000!important;animation:none!important}
+.metric:hover,.doc-card:hover{transform:none!important}
+.metric-label{color:#666!important}.metric-value{color:#000!important}
+.stButton>button{background:#0A66C2!important;color:#fff!important;border:1px solid #0A66C2!important;border-radius:24px!important;min-height:40px!important;padding:8px 20px!important;font-weight:600!important;box-shadow:none!important;animation:none!important}
+.stButton>button *{color:#fff!important}
+.stButton>button:hover{background:#004182!important;transform:none!important;box-shadow:none!important}
+.stButton>button:disabled{background:#e8e8e8!important;color:#666!important;border-color:#ccc!important}
+.stButton>button:disabled *{color:#666!important}
+.stTextInput input,.stTextArea textarea,[data-baseweb="select"]>div{background:#fff!important;color:#000!important;border:1px solid #666!important;border-radius:8px!important;min-height:44px!important}
+.stTextInput input:focus,.stTextArea textarea:focus{border-color:#0A66C2!important;box-shadow:0 0 0 2px rgba(10,102,194,.35)!important}
+[data-testid="stFileUploaderDropzone"]{background:#fff!important;border:1px dashed #0A66C2!important;border-radius:8px!important}
+[data-testid="stFileUploaderDropzone"] *{color:#000!important}
+[data-testid="stFileUploaderDropzone"] button{background:#0A66C2!important;color:#fff!important;border-radius:24px!important}
+[data-testid="stFileUploaderDropzone"] button *{color:#fff!important}
+[data-testid="stChatInput"],[data-testid="stChatInput"]>div{background:#fff!important;border:1px solid #666!important;border-radius:24px!important;box-shadow:none!important}
+[data-testid="stChatInput"] textarea{color:#000!important;-webkit-text-fill-color:#000!important}
+[data-testid="stChatInput"] textarea::placeholder{color:#666!important;-webkit-text-fill-color:#666!important}
+.st-key-theme_toggle{display:none!important}
+.signin-band{background:#EAE6DF;border-radius:8px;padding:28px;margin:18px 0}
+.topnav{background:#fff;border-bottom:1px solid #ddd;padding:10px 16px;border-radius:8px;margin-bottom:16px}
+a{color:#0A66C2!important;font-weight:600}
+</style>""",unsafe_allow_html=True)
+_nav,_act=st.columns([4,1],vertical_alignment="center")
+_nav.markdown('<div class="topnav"><b style="font-size:22px">DocuBot</b> &nbsp; <span style="color:#666">Workspace &nbsp; Library &nbsp; Chat</span></div>',unsafe_allow_html=True)
+try:
+    if getattr(st.user,"is_logged_in",False) and not st.session_state.get("user"):
+        st.session_state["user"]=getattr(st.user,"email",None) or getattr(st.user,"name",None) or "Google user"
+except Exception:
+    pass
+if st.session_state.get("user"):
+    if _act.button("Log out",key="docubot_logout",use_container_width=True):
+        st.session_state.pop("user",None)
+        try:
+            if getattr(st.user,"is_logged_in",False): st.logout()
+        except Exception: pass
+        st.rerun()
+    st.caption(f"Signed in as {st.session_state['user']}")
+else:
+    if _act.button("Sign in",key="docubot_signin_top",use_container_width=True):
+        st.session_state["show_login"]=True
+    st.markdown('<div class="signin-band"><h1 style="font-size:40px;font-weight:400">Ask your documents. Get grounded answers.</h1><p style="color:#666;font-size:20px">Sign in to upload PDFs and chat with them.</p></div>',unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("### Sign in")
+        try:
+            _google_ready="auth" in st.secrets
+        except Exception:
+            _google_ready=False
+        if _google_ready:
+            if st.button("Continue with Google",key="docubot_google",use_container_width=True):
+                st.login()
+        else:
+            st.info("Google sign-in setup pending in Streamlit secrets. Guest login works now.")
+        _name=st.text_input("Name",key="login_name",placeholder="Your name")
+        _email=st.text_input("Email",key="login_email",placeholder="you@example.com")
+        if st.button("Sign in",key="docubot_login",use_container_width=True):
+            if "@" in _email and "." in _email.split("@")[-1]:
+                st.session_state["user"]=_name.strip() or _email.strip(); st.rerun()
+            else:
+                st.error("Enter a valid email address.")
+        if st.button("Continue as Guest",key="docubot_guest",use_container_width=True):
+            st.session_state["user"]="Guest"; st.rerun()
+        st.caption("Created by Rishabh Raj")
+    st.stop()
+
 with st.container(border=True):
     st.markdown(
         """
